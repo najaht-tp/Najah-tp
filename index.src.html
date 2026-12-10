@@ -2503,13 +2503,17 @@ window.najahSound = window.najahSound || { on: false };   // shared by the whoos
   const S = window.najahSound, btn = document.getElementById('sound-toggle');
   if (!S || !btn) return;
   const show = () => { btn.setAttribute('aria-checked', S.on); btn.parentElement.dataset.on = S.on; };
-  // remember the choice, so a visitor who switched sound on hears the loader's katana next time
+  // remember the choice, so a visitor who switched sound on hears it again next time
   // (browsers still need one click or key press on the page before they let any sound play)
-  try { if (localStorage.getItem('najah-sound') === 'on') { S.on = true; show(); } } catch (e) {}
+  // sound starts OFF; the visitor switches it on (that click also lets the browser play audio). A visitor who left it ON is remembered.
+  S.on = false;
+  try { if (localStorage.getItem('najah-sound-v2') === 'on') S.on = true; } catch (e) {}
+  show();
   btn.addEventListener('click', async () => {
     S.on = !S.on;
     show();
-    try { localStorage.setItem('najah-sound', S.on ? 'on' : 'off'); } catch (e) {}
+    try { localStorage.setItem('najah-sound-v2', S.on ? 'on' : 'off'); } catch (e) {}
+    dispatchEvent(new Event('najah-sound'));          // the home music follows the switch (started inside this click, so the browser allows it)
     if (S.on) {
       await (S.ready && S.ready());
       S.whoosh && S.whoosh(true);

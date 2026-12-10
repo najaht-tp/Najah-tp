@@ -3,6 +3,7 @@ import { Progress } from './loader/progress.js';
 import { createLoader } from './loader/loader.js';
 import { initHeroNinja } from './hero/ninja.js';
 import { initCursorTrail } from './hero/cursor-trail.js';
+import { initMusic } from './hero/music.js';
 import { initFloaters } from './hero/floaters.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash.includes('loadersimple');   // the hash is a dev/test switch for the simple path
@@ -37,6 +38,7 @@ const open = () => { document.documentElement.classList.remove('is-loading'); op
 
 initHeroNinja({ progress, gate });
 initCursorTrail();
+initMusic();
 initFloaters({ gate });
 createLoader({ progress, reduce, onReveal: open }).then((loader) => {
   // coming back from the back/forward cache: never replay the loader
