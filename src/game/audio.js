@@ -1,10 +1,7 @@
-// Tiny synthesised sound effects (Web Audio, no files). Off until the player turns sound on; remembered per browser.
-const KEY = 'shinobi-run-sound';
-
+// Tiny synthesised sound effects (Web Audio, no files). Silent unless the page's sound switch is ON, or the player turns sound on in the game.
 export function createAudio() {
   let ctx = null, master = null;
-  let on = false;
-  try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { on = true; }
+  let on = !!window.najahSound?.on;
   const ensure = () => {
     if (!on) return null;
     if (!ctx) {
@@ -32,7 +29,7 @@ export function createAudio() {
   };
   return {
     get on() { return on; },
-    set(v) { on = v; try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (e) {} if (v) ensure(); else if (ctx) ctx.suspend(); },
+    set(v) { on = v; if (v) ensure(); else if (ctx) ctx.suspend(); },
     jump() { tone(360, 0.16, { type: 'triangle', vol: 0.35, slide: 1.9 }); },
     coin() { tone(1320, 0.09, { type: 'square', vol: 0.12 }); tone(1760, 0.14, { type: 'square', vol: 0.1, delay: 0.06 }); },
     slash() { noise(0.18, { vol: 0.5, from: 4200, to: 900, q: 0.8 }); },

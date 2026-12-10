@@ -4,7 +4,7 @@
 //
 // It plays through the SAME Web Audio engine as the logo whoosh and the voice lines (window.najahSound.getCtx), which already works
 // in every browser the visitor hears those in, instead of a separate <audio> element that some browsers/shields treat differently.
-// Browsers refuse sound before a touch, so a visitor who left the switch ON last time gets the song on their first tap / key press.
+// The switch is never remembered between visits: every load starts silent.
 const VOLUME = 1.7, FADE_IN = 1.6, FADE_OUT = 0.6;
 
 export function initMusic() {
