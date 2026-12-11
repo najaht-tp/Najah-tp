@@ -196,7 +196,7 @@ a { color: inherit; }
   .ninja__tilt { cursor: grab; }
   .ninja.is-dragging .ninja__tilt { cursor: grabbing; }
 }
-.ninja__stage { position: relative; width: 100%; height: 100%; opacity: 0; transform: translateY(40px) scale(.97); animation: ninja-in 1.1s var(--ease-out) .15s forwards; }
+.ninja__stage { position: relative; width: 100%; height: 100%; opacity: 0; transform: translateY(40px) scale(.97); animation: ninja-in 1.1s var(--ease-out) .15s both; }
 /* a soft dark halo behind him, so he lifts off the red glow and the page and draws the eye (a plain gradient: nothing extra to render) */
 .ninja__stage::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -6% -26% -2%;
   background: radial-gradient(ellipse 50% 50% at 50% 54%, rgba(2, 4, 9, .6) 0%, rgba(2, 4, 9, .38) 38%, rgba(2, 4, 9, .12) 62%, transparent 78%); }
@@ -338,8 +338,8 @@ a { color: inherit; }
 .foot__status img { width: 7px; height: 7px; display: block; animation: pulse 2.4s ease-in-out infinite; }
 
 /* entrance: one orchestrated sequence */
-.reveal { opacity: 0; transform: translateY(18px); animation: rise .8s var(--ease-out) forwards; animation-delay: calc(.45s + var(--i, 0) * 70ms); }
-@keyframes rise { to { opacity: 1; transform: none; } }
+.reveal { opacity: 0; transform: translateY(18px); animation: rise .8s var(--ease-out) both; animation-delay: calc(.45s + var(--i, 0) * 70ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 /* "Explore my work": a neon light orbits the rim of the pill (white-hot head, red trail) with a soft halo.
    --orbit is an animatable angle; the ring is a conic gradient masked down to a 2px border. */
@@ -356,7 +356,7 @@ a { color: inherit; }
 .cta::after { inset: -3px; z-index: -1; filter: blur(9px); opacity: .8; }
 .cta.reveal {
   /* the entrance keeps its own animation; the orbit pseudo-elements animate independently */
-  animation: rise .8s var(--ease-out) forwards;
+  animation: rise .8s var(--ease-out) both;
 }
 @keyframes orbit { to { --orbit: 360deg; } }
 /* iPhone and iPad browsers (all WebKit) clip a blurred pseudo-element to a hard rectangle: use a plain soft glow there instead */
@@ -537,7 +537,10 @@ html.is-case .case { display: block; }
 .lead { display: none; background: var(--bg); }
 html.is-work .lead { display: block; }
 html.is-case .lead { display: none; }
-.lead { --lead-fill: rgba(255, 255, 255, .045); }   /* no outlines in this section: surfaces are a faint lift of light on the dark */
+.lead { --lead-fill: linear-gradient(180deg, #0e1523 0%, #0c121f 45%, #0a0f19 100%); }   /* no borders: navy cards, softly lit at the top and melting into the page colour at the bottom */
+/* rounder corners, no rim, nothing moving on the edges */
+.lead__card, .lead__win { border-radius: 30px !important; }
+.lead__awards li { border-radius: 20px !important; }
 .lead__in { max-width: 1184px; margin: 0 auto; padding: 0 32px clamp(72px, 9vw, 128px); }
 .lead__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; padding: clamp(24px, 4vw, 48px); border-radius: 24px; background: var(--lead-fill); }
 .lead__eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #ff6e87; }
@@ -1243,14 +1246,14 @@ html.is-case .nav__hello:active { transform: scale(.97); }
 
 @media (prefers-reduced-motion: reduce) {
   .nav__mark::after, .nav__mark img, .cta::before, .cta::after { animation: none; }
-  .cta.reveal { animation: fade .4s ease forwards; }
+  .cta.reveal { animation: fade .4s ease both; }
   .nav__links { transition: opacity .2s ease, visibility 0s linear .2s; }
   .nav__links.is-open, .nav__links.is-closing { transition: none; }
   .nav__links.is-open > *, .nav__toggle[aria-expanded="true"] { animation: none; }
   .nav__toggle span { transition: none; }
   .role__rot > span, .role__rot > span.is-on, .role__rot > span.is-off { transform: none; filter: none; transition: opacity .4s ease; }
-  .reveal, .ninja__stage { animation: fade .4s ease forwards; transform: none; }
-  @keyframes fade { to { opacity: 1; } }
+  .reveal, .ninja__stage { animation: fade .4s ease both; transform: none; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   .foot__status img { animation: none; }
 }
 /* Ninja shutter: the home -> My projects transition (scroll or Explore my work) (see the shutter script). Slats drop like a blind, a blade slash
@@ -1557,7 +1560,7 @@ html.is-case .nav__hello:active { transform: scale(.97); }
           <img src="assets/projects/leadership/team.webp" width="720" height="608" alt="Designathon participants posing together in event T-shirts" loading="lazy" decoding="async">
         </div>
       </article>
-      <figure class="lead__wide" data-rev><img src="assets/projects/leadership/designathon-all.webp" width="1200" height="800" alt="Everyone at the Lollypop Designathon 2025, gathered for a group photo" loading="lazy" decoding="async"><figcaption>Lollypop Designathon 2025, all participants</figcaption></figure>
+      <figure class="lead__wide" data-rev><img src="assets/projects/leadership/designathon-all.webp" width="2000" height="1333" alt="Everyone at the Lollypop Designathon 2025, gathered for a group photo" loading="lazy" decoding="async"><figcaption>Lollypop Designathon 2025, all participants</figcaption></figure>
 
       <header class="lead__chapter" data-rev><span class="lead__no" aria-hidden="true">03</span><p>Recognition</p><h2>Awards</h2></header>
       <div class="lead__duo">
