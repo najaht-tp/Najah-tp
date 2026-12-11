@@ -20,6 +20,7 @@ const uri = {
   'assets/favicon-32.png': b64(rd('assets/favicon-32.png'), 'image/png'),
   'assets/apple-touch-icon.png': b64(rd('assets/apple-touch-icon.png'), 'image/png'),
   'assets/shutter/ninja.webp': b64(rd('assets/shutter/ninja.webp'), 'image/webp'),
+    'assets/shutter/peek.webp': b64(rd('assets/shutter/peek.webp'), 'image/webp'),
   'assets/monogram.svg': b64(rd('assets/monogram.svg'), 'image/svg+xml'),
   'assets/atmosphere.svg': b64(rd('assets/atmosphere.svg'), 'image/svg+xml'),
   'assets/available.svg': b64(rd('assets/available.svg'), 'image/svg+xml'),

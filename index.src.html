@@ -461,7 +461,32 @@ html.is-work .work { display: block; }
   .card:hover .wsb__ul .l { transform: scaleX(1); transition: transform .5s ease .35s; }
 }
 
+/* Peeking ninja (desktop, mouse only): on hover he climbs up from behind the project, grips its top edge and looks down at it.
+   The picture eases back from the top to make room for him (the text under it stays put). .peek__body is cut off at the edge, so he really comes from behind; the fingers sit over it. */
+.card { position: relative; }
+@media (min-width: 901px) { .work__col { padding-top: 44px; } }   /* projects sit a little low, leaving headroom above them */
+/* Smoothness: the picture and the ninja riding on its edge share one duration and curve, so they never drift apart; the lean toward
+   the pointer is on its own property, so mouse movement never restarts that climb; and only one thing zooms at a time. */
+.card__media { transform-origin: 50% 100%; transition: scale .55s cubic-bezier(.4, 0, .2, 1); }
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) { .card__media { will-change: scale; } }
+.card.is-peek .card__media { scale: var(--ease-back, 1); transition: scale .8s cubic-bezier(.25, .8, .25, 1); }
+.card.is-peek .card__art, .card.is-peek .card__media > img { transform: none; }   /* no zoom inside the picture while the picture itself eases back */
+.peek { position: absolute; z-index: 5; left: calc(50% - var(--pw) * .4382); top: calc(var(--pw) * -.5681); width: var(--pw); aspect-ratio: 1132 / 683; pointer-events: none; will-change: translate; transform: translate3d(var(--lean, 0px), 0, 0); transition: translate .55s cubic-bezier(.4, 0, .2, 1), transform .9s cubic-bezier(.25, .8, .25, 1); }
+.is-peek .peek { translate: 0 var(--dip, 0px); transition: translate .8s cubic-bezier(.25, .8, .25, 1), transform .9s cubic-bezier(.25, .8, .25, 1); }   /* rides on the picture's top edge */
+.peek img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; }
+.peek__body { position: absolute; inset: 0; clip-path: inset(-20% -10% 5.86% -10%); }              /* 5.86% = the part below the edge */
+.peek__body img { transform: translate3d(0, 101%, 0); transition: transform .45s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+.peek__hands { clip-path: inset(93.7% 0 0 0); opacity: 0; transform: translate3d(0, -2%, 0); will-change: transform, opacity; transition: opacity .2s ease, transform .2s ease; }   /* overlaps the body by a hair: no seam */
+.is-peek .peek__body img { transform: translate3d(0, 0, 0); transition: transform .8s cubic-bezier(.25, .8, .25, 1) .08s; }
+.is-peek .peek__hands { opacity: 1; transform: none; transition: opacity .3s ease .42s, transform .45s cubic-bezier(.25, .8, .25, 1) .42s; }
+@media (prefers-reduced-motion: reduce) {
+  .card__media { transition: none; }
+  .peek__body img { transform: none; opacity: 0; transition: opacity .25s; }
+  .is-peek .peek__body img { opacity: 1; transition: opacity .25s; }
+}
+
 @media (max-width: 900px) {
+  .peek { display: none; }
   .work { height: auto; }
   .work__pin { position: relative; top: auto; height: auto; overflow: visible; }
   .work__track { position: relative; height: auto; flex-direction: column; transform: none !important; }
@@ -2034,6 +2059,46 @@ html.is-case .nav__hello:active { transform: scale(.97); }
     scrollTo({ top: Math.min(1, i * 0.5 * innerWidth / maxX) * run, behavior: still.matches ? 'auto' : 'smooth' });
   });
 
+  // ── the peeking ninja: appears over whichever project the mouse is on ──
+  (() => {
+    const desktop = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 901px)');
+    const RATIO = 683 / 1132 * 0.9414;                       // height above the card's edge, per pixel of width
+    cards.forEach((card) => {
+      const media = card.querySelector('.card__media');
+      let peek = null, wait = 0;
+      const build = () => {                                          // made and decoded ahead of the first hover, so it never pops in late
+        if (peek || !media || !desktop.matches) return;
+        peek = document.createElement('span'); peek.className = 'peek'; peek.setAttribute('aria-hidden', 'true');
+        peek.innerHTML = '<span class="peek__body"><img alt=""></span><img class="peek__hands" alt="">';
+        peek.querySelectorAll('img').forEach((im) => { im.src = PEEK; im.decode?.().catch(() => {}); });
+        card.appendChild(peek);
+      };
+      setTimeout(build, 7200);
+      const show = () => {
+        if (!desktop.matches || !media) return;
+        build(); peek.getBoundingClientRect();                        // start from the hidden pose
+        // size him to the room above the project; the picture eases back (at most 10%) when there is not enough of it
+        const mw = media.offsetWidth, mh = media.offsetHeight, room = card.getBoundingClientRect().top - pin.getBoundingClientRect().top;
+        const want = mw * 0.46, dip = Math.round(Math.min(mh * 0.1, Math.max(0, want * RATIO + 12 - room)));
+        card.style.setProperty('--dip', dip + 'px');
+        card.style.setProperty('--ease-back', (1 - dip / mh).toFixed(4));
+        card.style.setProperty('--pw', Math.round(Math.max(120, Math.min(want, (room + dip - 12) / RATIO))) + 'px');
+        card.classList.add('is-peek');
+      };
+      const hide = () => { clearTimeout(wait); card.classList.remove('is-peek'); card.style.removeProperty('--lean'); };
+      card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') wait = setTimeout(show, 90); });   // a pointer just passing over does not set him off
+      card.addEventListener('pointerleave', hide);
+      card.addEventListener('pointermove', (e) => {                    // he leans a little toward where you are pointing
+        if (!card.classList.contains('is-peek')) return;
+        const r = media.getBoundingClientRect();
+        card.style.setProperty('--lean', (((e.clientX - r.left) / r.width - 0.5) * 16).toFixed(1) + 'px');
+      });
+      card.addEventListener('focus', () => { if (card.matches(':focus-visible')) show(); });
+      card.addEventListener('blur', hide);
+      card.addEventListener('click', hide);
+    });
+  })();
+
   // ── phones: stacked panels ──
   // On a phone each project is a sticky panel (see the CSS); the next one slides up over the previous one with the page scroll.
   // This only adds the finishing touch: a project that is being covered eases back (a little smaller, dimmer). Eased each frame.
@@ -2212,9 +2277,9 @@ html.is-case .nav__hello:active { transform: scale(.97); }
 
   // ── ninja shutter: scrolling on the home page leads to My projects ──
   // Plays every time the visitor scrolls down on the home page, including after coming back.
-  const NINJA = 'assets/shutter/ninja.webp';
+  const NINJA = 'assets/shutter/ninja.webp', PEEK = 'assets/shutter/peek.webp';
   setTimeout(() => {                                          // after the intro: get the pictures the transition shows ready in advance
-    [NINJA, ...[...work.querySelectorAll('.card__media img')].slice(0, 2).map((im) => im.getAttribute('src'))]
+    [NINJA, PEEK, ...[...work.querySelectorAll('.card__media img')].slice(0, 2).map((im) => im.getAttribute('src'))]
       .forEach((src) => { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); });
   }, 7000);
   let cutting = false, wheelSum = 0, wheelAt = 0, quietAt = 0, freeAt = 0, touchY = null;
