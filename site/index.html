@@ -601,7 +601,10 @@ html.is-case .case { display: block; }
 .case__in[hidden] { display: none; }
 .case__in--act { --t-h2: clamp(28px, 3.2vw, 44px); --t-h3: clamp(18px, 1.5vw, 22px); --t-body: clamp(16px, 1.3vw, 19px); --t-info: 15px; }
 .case__in--act .case__title { max-width: 20ch; font-size: clamp(36px, 5.2vw, 76px); }
-.case__in--act .case__lede { max-width: 40ch; }
+.case__in--act .case__lede { max-width: none; text-wrap: pretty; }
+/* the intro runs the full width; on desktop its size follows the column, so its three sentences fill three lines on every screen */
+.case__in--act header { container-type: inline-size; }
+@media (min-width: 901px) { .case__in--act .case__lede { font-size: 2.05cqi; } }
 a.case__cover { display: block; }
 .shot { margin: 0; }
 .shot__in { position: relative; overflow: hidden; border-radius: var(--r, 16px); background: #f7f5f3; border: 1px solid var(--line-soft); will-change: transform; transform-origin: 50% 60%; }
@@ -642,6 +645,64 @@ html.is-case .case__bar { opacity: 1; }
   .case__bar { top: 68px; }
 }
 @media (prefers-reduced-motion: reduce) { .finds li::before { transform: scaleX(1); transition: none; } .case__bar { display: none; } }
+
+/* equal tiles for style sheets of different shapes: each picture sits whole, centred, on a ground that matches its own */
+.looks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+.looks .shot__in { aspect-ratio: 1; background: var(--tile, #f7f5f3); }
+.looks .shot__in img { height: 100%; object-fit: contain; }
+@media (max-width: 900px) { .looks { grid-template-columns: minmax(0, 1fr); } }
+/* ACT: numbers, plain cards, and each fix with its wireframe → final screens */
+.case__in--act .case__meta--act { grid-template-columns: 1fr 1.2fr 1.3fr 1.1fr; }
+.stats { list-style: none; margin: 0; padding: 32px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; border-bottom: 1px solid var(--line); }
+.stats strong { display: block; font-size: clamp(36px, 4.6vw, 64px); font-weight: 600; line-height: 1.05; letter-spacing: -.04em; }
+.stats span { display: block; margin-top: 8px; font-size: var(--t-info); line-height: 1.5; color: var(--muted); }
+.case__in--act .cs a { color: var(--ink); text-underline-offset: 3px; }
+.cs__goal { color: var(--ink); font-weight: 600; }
+.case__in--act .case__list strong { font-weight: 600; color: var(--ink); }
+.tiles { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.tiles li { padding: 26px 24px; border: 1px solid var(--line-soft); border-radius: 16px; background: rgba(255, 255, 255, .02); }
+.tiles h3 { margin: 0 0 10px; font-size: var(--t-h3); font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
+.tiles p { margin: 0; font-size: var(--t-info); line-height: 1.65; color: #d8dde1; }
+.fix { padding: max(40px, calc(64 * var(--u))) 0 0; border-top: 1px solid var(--line-soft); }
+.fix + .fix { margin-top: max(40px, calc(64 * var(--u))); }
+.fix h3 { margin: 0; font-size: clamp(24px, 2.6vw, 36px); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
+.fix__head p { margin: 14px 0 0; max-width: 62ch; font-size: var(--t-body); line-height: 1.65; color: #d8dde1; }
+.fix h4 { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.fix__sketch { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 72px); align-items: center; margin-top: 36px; }
+.fix__sketch p, .fix__final p { margin: 0; max-width: 46ch; font-size: clamp(18px, 1.8vw, 24px); line-height: 1.55; color: var(--ink); }
+.fix__final { margin-top: 48px; padding-top: 36px; border-top: 1px dashed var(--line-soft); text-align: center; }
+.fix__final p { margin-inline: auto; }
+.fix__measure { margin: 32px 0 0; text-align: center; font-size: var(--t-body); line-height: 1.6; color: #d8dde1; }
+.fix__measure span { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: #ff6e87; }
+.phones { display: flex; justify-content: center; align-items: flex-start; gap: clamp(12px, 1.8vw, 24px); margin-top: 36px; }
+.phone { margin: 0; flex: 0 1 250px; min-width: 0; }
+.phone img { display: block; width: 100%; height: auto; border-radius: 24px; border: 1px solid var(--line-soft); background: #fff; }
+.phone figcaption { margin-top: 12px; text-align: center; font-size: 13px; line-height: 1.4; color: var(--muted); }
+@media (max-width: 900px) {
+  .case__in--act .case__meta--act, .stats { grid-template-columns: 1fr 1fr; }
+  .stats { text-align: center; }
+  .tiles { grid-template-columns: 1fr; max-width: 440px; width: 100%; justify-self: center; text-align: center; }
+  .fix { text-align: center; }
+  .fix__head p, .fix__sketch p { margin-inline: auto; }
+  .fix__sketch { grid-template-columns: 1fr; }
+  .fix__sketch .phone { width: min(68%, 260px); justify-self: center; }
+  /* phone screens: swipe sideways, one at a time with the next one peeking in */
+  .phones { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 4px; }
+  .phones::-webkit-scrollbar { display: none; }
+  .phones::before, .phones::after { content: ""; margin: auto; }   /* centres a short row, still scrolls a long one */
+  .phone { flex: 0 0 min(68%, 260px); scroll-snap-align: center; }
+}
+
+/* process: five stages joined by arrows (no dates); stacks top to bottom on small screens */
+.flow { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; }
+.flow li { position: relative; padding: 22px 18px 24px; border: 1px solid var(--line-soft); border-radius: 16px; background: rgba(255, 255, 255, .02); }
+.flow li + li::before { content: "→"; position: absolute; left: -33px; top: 50%; width: 32px; translate: 0 -50%; text-align: center; font: 400 20px/1 "Inter", system-ui, sans-serif; color: #ff6e87; }
+.flow h3 { margin: 0 0 8px; font-size: var(--t-h3); font-weight: 600; letter-spacing: -.02em; }
+.flow p { margin: 0; font-size: var(--t-info); line-height: 1.6; color: #d8dde1; }
+@media (max-width: 900px) {
+  .flow { grid-template-columns: 1fr; gap: 40px; max-width: 440px; width: 100%; justify-self: center; text-align: center; }
+  .flow li + li::before { content: "↓"; left: 0; right: 0; top: -40px; width: auto; translate: none; line-height: 40px; }
+}
 
 /* ───────── Vodafone Idea case study: the same structure as the original page (one left-aligned column) ─────────
    logo · title · intro · two buttons · info card · rule · bold headings with plain text and bullet lists · wireframe grid (2-up, full, 2-up)
@@ -1407,78 +1468,149 @@ html.is-case .nav__hello:active { transform: scale(.97); }
   <article class="case__in case__in--act" id="case-act" hidden>
     <header>
       <p class="case__eyebrow" data-rev>ACT (Atria Convergence Technologies) Fibernet</p>
-      <h1 class="case__title" data-rev style="--d:.06s">ACT Fibernet: Award&#8209;Winning Mobile Experience</h1>
-      <p class="case__lede" data-rev style="--d:.12s">ACT Fibernet is a leading broadband service provider that offers high-speed internet connectivity across India.</p>
+      <h1 class="case__title" data-rev style="--d:.06s">ACT Fibernet: a broadband app that is easy to use</h1>
+      <p class="case__lede" data-rev style="--d:.12s">ACT Fibernet brings internet to homes across India, and its app is where customers pay their bills and get help. We redesigned it from start to finish so people can do these everyday things on their own, without needing to call support. The new design won a Silver A’ Design Award and also a DNA Paris Award in 2024.</p>
     </header>
     <a class="case__cover shot shot--cover" href="https://www.youtube.com/watch?v=ZEUNluFEdd8" target="_blank" rel="noopener" aria-label="Watch the ACT Fibernet case study video on YouTube (opens in a new tab)" data-rev style="--d:.1s"><div class="shot__in" data-grow data-cover><img src="assets/projects/act/cover.webp" width="1400" height="828" alt="Screens from the ACT Fibernet app on a light background, with the ACT logo and a play button"></div></a>
     <dl class="case__meta case__meta--act" data-rev>
       <div><dt>Client</dt><dd>ACT Fibernet</dd></div>
-      <div><dt>Location</dt><dd>India</dd></div>
-      <div><dt>Services</dt><dd>User Research, Mobile UI/UX Design + Development</dd></div>
-      <div><dt>Type</dt><dd>App Design</dd></div>
+      <div><dt>Studio</dt><dd>Lollypop Design Studio</dd></div>
+      <div><dt>My role</dt><dd>Product Designer, end to end</dd></div>
+      <div><dt>Platform</dt><dd>Mobile app</dd></div>
     </dl>
+    <ul class="stats" data-rev aria-label="Project in numbers">
+      <li><strong>2</strong><span>design awards</span></li>
+      <li><strong>12</strong><span>parts of the app designed</span></li>
+      <li><strong>450+</strong><span>final screens</span></li>
+      <li><strong>500+</strong><span>wireframe screens</span></li>
+    </ul>
 
-    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>Brief</h2><div class="cs__b">
-      <p data-rev style="--d:0s">ACT Fibernet is a leading broadband service provider known for delivering high-speed internet across various regions across India. To further enhance its market position and provide a seamless digital experience, ACT Fibernet collaborated with us to design and develop a mobile application. Some of the key features of the design were</p>
-      <ul class="case__list" style="margin-top:8px">
-        <li data-rev style="--d:0.00s">Implementing cross-selling techniques and promoting new products.</li>
-        <li data-rev style="--d:0.06s">Enhancing feature discoverability and user education on WiFi and routers.</li>
-        <li data-rev style="--d:0.12s">Gaining insights into customer expectations for tailored experiences.</li>
-        <li data-rev style="--d:0.18s">Developing a modular and flexible app architecture.</li>
-        <li data-rev style="--d:0.24s">Aligning the ACT brand with users’ cultural and language preferences.</li>
-        <li data-rev style="--d:0.30s">Optimizing frequently used transactions and promoting feature exploration.</li>
-      </ul>
-    </div></div></section>
+    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>The problem</h2><div class="cs__b">
+      <p data-rev>Customers use this app to pay for their home internet and get help with it. Three things were making that hard.</p>
+    </div></div>
+      <div class="cs__wide"><ul class="tiles">
+        <li data-rev style="--d:0.00s"><h3>Getting in was confusing</h3><p>New customers did not know what to do first, and got stuck when something went wrong.</p></li>
+        <li data-rev style="--d:0.07s"><h3>Paying felt unsure</h3><p>People could not easily trust the bill or the payment, so some paid another way.</p></li>
+        <li data-rev style="--d:0.14s"><h3>Help was hard to find</h3><p>The app did not explain enough, so people asked friends or called support.</p></li>
+      </ul></div>
+    </section>
 
-    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>Discover</h2><div class="cs__b">
-      <p data-rev style="--d:0s">To understand user needs and improve the ACT app, we facilitated workshops and user interviews with stakeholders and end-users. Our research aimed to identify current usage, understanding, and expectations. Key findings included:</p>
-      <ul class="finds">
-        <li data-rev style="--d:0.00s"><h3>Onboarding</h3><p>Users faced confusion and a lack of guidance, leading to a poor initial experience.</p></li>
-        <li data-rev style="--d:0.07s"><h3>Flexibility</h3><p>Limited options reduced users’ ability to quickly resolve issues.</p></li>
-        <li data-rev style="--d:0.14s"><h3>Payments</h3><p>Inconsistent payment flow and lack of trust and transparency led users to seek alternative methods.</p></li>
-        <li data-rev style="--d:0.21s"><h3>CRP Claims</h3><p>Ambiguity and data privacy concerns made users rely on word of mouth instead of app features.</p></li>
-        <li data-rev style="--d:0.28s"><h3>CRP Value-Added Services (VAS)</h3><p>Users need more information to feel confident in their decisions.</p></li>
-      </ul>
-    </div></div></section>
-
-    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>Define</h2><div class="cs__b">
-      <p data-rev style="--d:0s">Our primary focus was to revamp the ACT customer app to align with the brand’s vision and marketing positioning. We defined multiple problem statements to address through design, by leveraging user research insights, user personas, journey maps, competitor analysis, information architecture, and task flows.</p><p data-rev style="--d:0.06s">Taking into consideration all these points, our aim was to enhance user engagement by including cross-selling, understanding customer expectations, expanding the app while maintaining performance, meeting design preferences, ensuring flexibility for future features, and simplifying common transactions for user convenience.</p><p data-rev style="--d:0.12s">With a clear approach, we mapped out the information architecture to illustrate flow across platforms and connectivity. Based on the user journeys and prerequisites, we introduced exceptional and distinctive features within the app, aiming to deliver an enhanced user experience.</p>
-    </div></div></section>
-
-    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>User personas</h2><div class="cs__b"></div></div>
+    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>Who it is for</h2><div class="cs__b">
+      <p data-rev>Two kinds of customer guided the design: a working professional who streams a lot, and a student who also creates content.</p>
+    </div></div>
       <div class="cs__wide cs__wide--2"><figure class="shot " data-rev><div class="shot__in" data-grow><img src="assets/projects/act/persona-1.webp" width="1200" height="775" alt="User persona card one" loading="lazy" decoding="async"></div></figure><figure class="shot " data-rev><div class="shot__in" data-grow><img src="assets/projects/act/persona-2.webp" width="1200" height="775" alt="User persona card two" loading="lazy" decoding="async"></div></figure></div>
     </section>
 
-    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>Wireframes</h2><div class="cs__b">
-      <p data-rev style="--d:0s">Once we finalized the information architecture through multiple iterations, we proceeded with creating wireframes. We developed high-fidelity wireframes and later progressed to the visual design stage. It was crucial to address the pain points and opportunities of each persona while adhering to the aforementioned considerations.</p><p data-rev style="--d:0.06s">We prioritized a smooth and straightforward onboarding process, followed by designing an intuitive, dynamic, and visually appealing homepage. Ensuring the app was feature-rich yet simple to use for all personas was a key focus. Additionally, we redesigned the entire experience for managing plans and value-added services (VAS) by employing familiar mental models to ensure usability for every persona.</p>
+    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>How we worked</h2><div class="cs__b">
+      <p data-rev>Five simple steps, each building on the one before.</p>
     </div></div>
-      <div class="cs__wide"><figure class="shot shot--mid" data-rev><div class="shot__in" data-grow><img src="assets/projects/act/wireframes.webp" width="976" height="1584" alt="Grayscale wireframes of the ACT app: onboarding, account details, home and bills, with the text +125 screens" loading="lazy" decoding="async"></div></figure></div>
+      <div class="cs__wide"><ol class="flow">
+        <li data-rev style="--d:0.00s"><span class="case__num">01</span><h3>Understand</h3><p>Talked to customers and studied other apps.</p></li>
+        <li data-rev style="--d:0.07s"><span class="case__num">02</span><h3>Plan</h3><p>Decided what goes where in the app.</p></li>
+        <li data-rev style="--d:0.14s"><span class="case__num">03</span><h3>Sketch</h3><p>Drew simple wireframes and improved them.</p></li>
+        <li data-rev style="--d:0.21s"><span class="case__num">04</span><h3>Design</h3><p>Added colour, type and one shared style.</p></li>
+        <li data-rev style="--d:0.28s"><span class="case__num">05</span><h3>Launch</h3><p>ACT released it as the <a href="https://bestmediainfo.com/2024/02/act-fibernet-relaunches-its-mobile-app-to-better-customer-experience" target="_blank" rel="noopener">ACT Super App</a>.</p></li>
+      </ol></div>
     </section>
 
-    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>Brand guidelines</h2><div class="cs__b">
-      <p data-rev style="--d:0s">Half-filled icons are simple yet depthful, they convey information effectively with a clean aesthetic, enhancing user engagement.</p>
+    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>What we designed</h2><div class="cs__b">
+      <p data-rev>Nine parts of the app. For each one: the need, then the wireframe, then the final design. Usage figures are not available, so we list what we would measure.</p>
     </div></div>
-      <div class="cs__wide"><figure class="shot " data-rev><div class="shot__in" data-grow><img src="assets/projects/act/brand-guidelines.webp" width="1500" height="1007" alt="ACT brand guidelines sheet" loading="lazy" decoding="async"></div></figure><figure class="shot shot--mid" data-rev><div class="shot__in" data-grow><img src="assets/projects/act/typography.webp" width="769" height="895" alt="Typography sheet for the ACT app" loading="lazy" decoding="async"></div></figure></div>
+      <div class="cs__wide fixes">
+        <div class="fix">
+          <div class="fix__head" data-rev><span class="case__num">01 · Signing in</span><h3>Get in without getting stuck</h3><p>People were not sure how to sign in, and an error left them with nowhere to go.</p></div>
+          <div class="fix__sketch" data-rev><figure class="phone phone--wf"><img src="assets/projects/act/wf-login.webp" width="600" height="1299" alt="Login wireframe with one mobile number field" loading="lazy" decoding="async"></figure><div><h4>1 · Wireframe</h4><p>We started with one thing to fill in: the mobile number. Signing in with a user ID is the second way, with sign up below.</p></div></div>
+          <div class="fix__final" data-rev><h4>2 · Final design</h4><p>The same single box, now in the app’s own look. Every error says what to do next.</p></div>
+          <div class="phones" data-rev role="group" aria-label="Signing in: final screens" tabindex="0"><figure class="phone"><img src="assets/projects/act/ui-signin.webp" width="600" height="1299" alt="Login screen with a mobile number filled in and a Continue button" loading="lazy" decoding="async"><figcaption>Enter your number</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-code.webp" width="600" height="1299" alt="Screen for typing the one-time code, with a resend timer" loading="lazy" decoding="async"><figcaption>Enter the code</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-login.webp" width="600" height="1299" alt="Message saying the number is already registered, with Login and Buy new connection buttons" loading="lazy" decoding="async"><figcaption>Clear next step</figcaption></figure></div>
+          <p class="fix__measure" data-rev><span>How we would measure it</span>How many people finish signing in, and how many call about it.</p>
+        </div>
+        <div class="fix">
+          <div class="fix__head" data-rev><span class="case__num">02 · Home</span><h3>Show what matters first</h3><p>The same home screen could not suit every kind of customer.</p></div>
+          <div class="fix__sketch" data-rev><figure class="phone phone--wf"><img src="assets/projects/act/wf-home.webp" width="600" height="1299" alt="Home wireframe with a plan card and shortcuts" loading="lazy" decoding="async"></figure><div><h4>1 · Wireframe</h4><p>We put the plan at the top, then shortcuts to bills, problems and tickets, with offers further down.</p></div></div>
+          <div class="fix__final" data-rev><h4>2 · Final design</h4><p>The top of the screen now changes: your plan when all is well, a Reconnect button when service is off, and plans if you are new.</p></div>
+          <div class="phones" data-rev role="group" aria-label="Home: final screens" tabindex="0"><figure class="phone"><img src="assets/projects/act/ui-home.webp" width="600" height="1299" alt="Home screen showing the active plan, speed and data used" loading="lazy" decoding="async"><figcaption>All is well</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-home-off.webp" width="600" height="1299" alt="Home screen with a Reconnect button" loading="lazy" decoding="async"><figcaption>Service is off</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-home-new.webp" width="600" height="1299" alt="Home screen showing plans to choose from" loading="lazy" decoding="async"><figcaption>New customer</figcaption></figure></div>
+          <p class="fix__measure" data-rev><span>How we would measure it</span>How quickly people find what they came for.</p>
+        </div>
+        <div class="fix">
+          <div class="fix__head" data-rev><span class="case__num">03 · Paying bills</span><h3>Make payment easy to trust</h3><p>People were unsure what they owed and whether the payment went through.</p></div>
+          <div class="fix__sketch" data-rev><figure class="phone phone--wf"><img src="assets/projects/act/wf-bills.webp" width="600" height="1299" alt="Billing wireframe listing the charges" loading="lazy" decoding="async"></figure><div><h4>1 · Wireframe</h4><p>We listed every charge on one card with the total and a Pay Now button, then shortcuts to past bills.</p></div></div>
+          <div class="fix__final" data-rev><h4>2 · Final design</h4><p>The list of charges moved behind “View bill summary”, so the amount and due date are read first. Paying ends in a clear success screen.</p></div>
+          <div class="phones" data-rev role="group" aria-label="Paying bills: final screens" tabindex="0"><figure class="phone"><img src="assets/projects/act/ui-bills.webp" width="600" height="1299" alt="Bill screen with the total due and a Pay now button" loading="lazy" decoding="async"><figcaption>See the amount</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-paid.webp" width="600" height="1299" alt="Payment successful screen with the transaction details" loading="lazy" decoding="async"><figcaption>Know it worked</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-history.webp" width="600" height="1299" alt="Transaction history marked paid, failed or processing" loading="lazy" decoding="async"><figcaption>Check past payments</figcaption></figure></div>
+          <p class="fix__measure" data-rev><span>How we would measure it</span>How many bills are paid in the app, and paid on time.</p>
+        </div>
+        <div class="fix">
+          <div class="fix__head" data-rev><span class="case__num">04 · Getting help</span><h3>Fix things without a call</h3><p>Even small problems often ended in a phone call.</p></div>
+          <div class="fix__sketch" data-rev><figure class="phone phone--wf"><img src="assets/projects/act/wf-help.webp" width="600" height="1299" alt="Help wireframe with tickets, chat and topics" loading="lazy" decoding="async"></figure><div><h4>1 · Wireframe</h4><p>We brought support tickets, chat, help topics and videos together on one page.</p></div></div>
+          <div class="fix__final" data-rev><h4>2 · Final design</h4><p>Videos and common questions come first, a chatbot can raise a ticket for you, and simple settings like Wi‑Fi can be changed in the app.</p></div>
+          <div class="phones" data-rev role="group" aria-label="Getting help: final screens" tabindex="0"><figure class="phone"><img src="assets/projects/act/ui-help.webp" width="600" height="1299" alt="Help screen with videos, topics and a chat button" loading="lazy" decoding="async"><figcaption>Find an answer</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-guides.webp" width="600" height="1299" alt="Payment help with video guides and questions" loading="lazy" decoding="async"><figcaption>Watch how</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-wifi.webp" width="600" height="1299" alt="Wi-Fi settings screen for changing the name and password" loading="lazy" decoding="async"><figcaption>Do it yourself</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-chatbot.webp" width="600" height="1299" alt="Chatbot raising a support ticket for a broken connection" loading="lazy" decoding="async"><figcaption>Ask the chatbot</figcaption></figure></div>
+          <p class="fix__measure" data-rev><span>How we would measure it</span>How many support calls are no longer needed.</p>
+        </div>
+        <div class="fix">
+          <div class="fix__head" data-rev><span class="case__num">05 · Offers and shop</span><h3>Sell without getting in the way</h3><p>ACT wanted to offer add-ons and products without cluttering everyday tasks.</p></div>
+          <div class="fix__sketch" data-rev><figure class="phone phone--wf"><img src="assets/projects/act/wf-shop.webp" width="600" height="1299" alt="Shop wireframe with routers and cameras" loading="lazy" decoding="async"></figure><div><h4>1 · Wireframe</h4><p>We gave products their own page: a banner, suggested routers and recently viewed items.</p></div></div>
+          <div class="fix__final" data-rev><h4>2 · Final design</h4><p>Offers became an Explore feed and buying ends in a simple cart, so paying and fixing stay quick.</p></div>
+          <div class="phones" data-rev role="group" aria-label="Offers and shop: final screens" tabindex="0"><figure class="phone"><img src="assets/projects/act/ui-explore.webp" width="600" height="1299" alt="Explore screen showing entertainment with a plan price" loading="lazy" decoding="async"><figcaption>Browse offers</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-cart.webp" width="600" height="1299" alt="Cart with a camera, a router and the order total" loading="lazy" decoding="async"><figcaption>Buy in the app</figcaption></figure></div>
+          <p class="fix__measure" data-rev><span>How we would measure it</span>How many add-ons and products people buy.</p>
+        </div>
+        <div class="fix">
+          <div class="fix__head" data-rev><span class="case__num">06 · Choosing a plan</span><h3>Help people pick the right speed</h3><p>Speeds and prices alone do not tell people which plan suits them.</p></div>
+          <div class="fix__sketch" data-rev><figure class="phone phone--wf"><img src="assets/projects/act/wf-suggest.webp" width="600" height="1299" alt="Plan suggester wireframe asking how fast the internet needs to be" loading="lazy" decoding="async"></figure><div><h4>1 · Wireframe</h4><p>Instead of starting with a price table, we ask simple questions one at a time, such as how fast you need your internet to be.</p></div></div>
+          <div class="fix__final" data-rev><h4>2 · Final design</h4><p>Each answer is described in everyday words. The plans then show price, offers and included apps on one card each.</p></div>
+          <div class="phones" data-rev role="group" aria-label="Choosing a plan: final screens" tabindex="0"><figure class="phone"><img src="assets/projects/act/ui-suggest.webp" width="600" height="1299" alt="Question asking how fast you need your internet, with three choices" loading="lazy" decoding="async"><figcaption>Answer a question</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-plans.webp" width="600" height="1299" alt="Plan details with speed, discount, price and bundled apps" loading="lazy" decoding="async"><figcaption>Compare plans</figcaption></figure></div>
+          <p class="fix__measure" data-rev><span>How we would measure it</span>How many people finish the questions and then choose a plan.</p>
+        </div>
+        <div class="fix">
+          <div class="fix__head" data-rev><span class="case__num">07 · Games and rewards</span><h3>Give people a reason to come back</h3><p>A broadband app is mostly opened to pay a bill or report a fault.</p></div>
+          <div class="fix__sketch" data-rev><figure class="phone phone--wf"><img src="assets/projects/act/wf-games.webp" width="600" height="1299" alt="Games wireframe with a banner, points, rewards and a grid of games" loading="lazy" decoding="async"></figure><div><h4>1 · Wireframe</h4><p>We gave games their own page: a banner, your points and rewards, then a grid of games to pick from.</p></div></div>
+          <div class="fix__final" data-rev><h4>2 · Final design</h4><p>The grid stays, with My Rewards on top. Prediction games follow cricket matches and TV shows, with a bill discount as the prize.</p></div>
+          <div class="phones" data-rev role="group" aria-label="Games and rewards: final screens" tabindex="0"><figure class="phone"><img src="assets/projects/act/ui-games.webp" width="600" height="1299" alt="Games page with a rewards button and a grid of games" loading="lazy" decoding="async"><figcaption>Pick a game</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-match.webp" width="600" height="1299" alt="Game asking who will win a cricket match" loading="lazy" decoding="async"><figcaption>Predict a match</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-plot.webp" width="600" height="1299" alt="Game asking you to pick a side in a TV show" loading="lazy" decoding="async"><figcaption>Predict a show</figcaption></figure></div>
+          <p class="fix__measure" data-rev><span>How we would measure it</span>How many people come back to play, and how many claim a reward.</p>
+        </div>
+        <div class="fix">
+          <div class="fix__head" data-rev><span class="case__num">08 · Refer and earn</span><h3>Make inviting a friend easy</h3><p>Happy customers can bring in new ones, if sharing takes only a moment.</p></div>
+          <div class="fix__sketch" data-rev><figure class="phone phone--wf"><img src="assets/projects/act/wf-refer.webp" width="600" height="1299" alt="Refer and earn wireframe with the offer, a code and ways to share" loading="lazy" decoding="async"></figure><div><h4>1 · Wireframe</h4><p>One page holds the offer, your code, the ways to share it and a short guide to how it works.</p></div></div>
+          <div class="fix__final" data-rev><h4>2 · Final design</h4><p>The offer and code stay on top, with WhatsApp, SMS, QR code and link below. A second screen shows who has joined and who is still pending.</p></div>
+          <div class="phones" data-rev role="group" aria-label="Refer and earn: final screens" tabindex="0"><figure class="phone"><img src="assets/projects/act/ui-refer.webp" width="600" height="1299" alt="Refer and earn page with a discount offer, a code and sharing options" loading="lazy" decoding="async"><figcaption>Share your code</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-referrals.webp" width="600" height="1299" alt="List of referrals marked activated or pending" loading="lazy" decoding="async"><figcaption>Track your referrals</figcaption></figure></div>
+          <p class="fix__measure" data-rev><span>How we would measure it</span>How many invitations turn into new connections.</p>
+        </div>
+        <div class="fix">
+          <div class="fix__head" data-rev><span class="case__num">09 · Themes</span><h3>Dress the app for the season</h3><p>An app can look the same all year. Festivals and sports seasons are a chance to make it feel current.</p></div>
+          <div class="fix__sketch" data-rev><figure class="phone phone--wf"><img src="assets/projects/act/wf-skin.webp" width="600" height="1299" alt="Skin wireframe with a preview, three looks to choose from and a Set Skin button" loading="lazy" decoding="async"></figure><div><h4>1 · Wireframe</h4><p>A simple page: see a preview, pick a look such as Diwali, and set it.</p></div></div>
+          <div class="fix__final" data-rev><h4>2 · Final design</h4><p>The same home screen in a new outfit. The top and bottom change with the season, and your plan stays where you expect it.</p></div>
+          <div class="phones" data-rev role="group" aria-label="Themes: final screens" tabindex="0"><figure class="phone"><img src="assets/projects/act/ui-skin-diwali.webp" width="600" height="1299" alt="Home screen with a Diwali theme" loading="lazy" decoding="async"><figcaption>Diwali</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-skin-xmas.webp" width="600" height="1299" alt="Home screen with a Christmas theme" loading="lazy" decoding="async"><figcaption>Christmas</figcaption></figure><figure class="phone"><img src="assets/projects/act/ui-skin-cricket.webp" width="600" height="1299" alt="Home screen with a cricket season theme" loading="lazy" decoding="async"><figcaption>Cricket season</figcaption></figure></div>
+          <p class="fix__measure" data-rev><span>How we would measure it</span>How many people choose a theme and keep it.</p>
+        </div>
+      </div>
     </section>
 
-    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>Colours</h2><div class="cs__b">
-      <p data-rev style="--d:0s">Both primary and secondary colors have been used in the application to establish a strong brand connection. These colors are derived from the brand guidelines and logo, ensuring consistency across the design.</p>
+    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>Home screen widgets</h2><div class="cs__b">
+      <p data-rev>The space at the top of the home screen can show an offer, a game or a reward. We designed it in different sizes, so ACT can say more or less without hiding the plan for long.</p>
     </div></div>
-      <div class="cs__wide"><figure class="shot " data-rev><div class="shot__in" data-grow><img src="assets/projects/act/colours.webp" width="1385" height="707" alt="Primary and secondary colour palette" loading="lazy" decoding="async"></div></figure><div class="cs__wide cs__wide--2" style="margin-top:0"><figure class="shot " data-rev><div class="shot__in" data-grow><img src="assets/projects/act/icons.webp" width="1400" height="1344" alt="Icon set in light, dark and high-contrast themes" loading="lazy" decoding="async"></div></figure><figure class="shot " data-rev><div class="shot__in" data-grow><img src="assets/projects/act/illustration.webp" width="1100" height="1210" alt="Illustration style sample" loading="lazy" decoding="async"></div></figure></div></div>
+      <div class="cs__wide"><div class="phones" data-rev role="group" aria-label="Home screen widgets" tabindex="0"><figure class="phone"><img src="assets/projects/act/widget-nano.webp" width="600" height="1299" alt="Home screen with a thin moving line of offers" loading="lazy" decoding="async"><figcaption>Nano: one line</figcaption></figure><figure class="phone"><img src="assets/projects/act/widget-compact.webp" width="600" height="1299" alt="Home screen with a small offer banner and an Activate button" loading="lazy" decoding="async"><figcaption>Compact: one offer</figcaption></figure><figure class="phone"><img src="assets/projects/act/widget-frame.webp" width="600" height="1299" alt="Home screen with a spin to win card" loading="lazy" decoding="async"><figcaption>Frame: spin to win</figcaption></figure><figure class="phone"><img src="assets/projects/act/widget-max.webp" width="600" height="1299" alt="Home screen with a large card flip game" loading="lazy" decoding="async"><figcaption>Max: a full game</figcaption></figure></div></div>
     </section>
 
-    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>UI design</h2><div class="cs__b"></div></div>
-      <div class="cs__wide"><figure class="shot shot--narrow" data-rev><div class="shot__in" data-grow><img src="assets/projects/act/ui-design.webp" width="909" height="1539" alt="Seven final screens of the ACT app in light and dark themes: service details, home, entertainment, help and a subscription confirmation" loading="lazy" decoding="async"></div></figure></div>
+    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>One shared look</h2><div class="cs__b">
+      <p data-rev>The same colours, type, icons and building blocks are used everywhere, so the app feels familiar. It also works in light and dark.</p>
+    </div></div>
+      <div class="cs__wide"><figure class="shot" data-rev><div class="shot__in"><img src="assets/projects/act/colours.webp" width="1385" height="707" alt="Primary and secondary colour palette" loading="lazy" decoding="async"></div></figure></div>
+      <div class="looks"><figure class="shot" data-rev style="--tile:#0d1122"><div class="shot__in"><img src="assets/projects/act/typography.webp" width="769" height="895" alt="Typography sheet for the ACT app" loading="lazy" decoding="async"></div></figure><figure class="shot" data-rev style="--tile:#fff"><div class="shot__in"><img src="assets/projects/act/icons.webp" width="1400" height="1344" alt="Icon set in light, dark and high-contrast themes" loading="lazy" decoding="async"></div></figure><figure class="shot" data-rev><div class="shot__in"><img src="assets/projects/act/illustration.webp" width="1100" height="1210" alt="Illustration style sample" loading="lazy" decoding="async"></div></figure><figure class="shot" data-rev><div class="shot__in"><img src="assets/projects/act/components.webp" width="960" height="805" alt="UI components sheet" loading="lazy" decoding="async"></div></figure></div>
     </section>
 
-    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>Components</h2><div class="cs__b"></div></div>
-      <div class="cs__wide"><figure class="shot shot--mid" data-rev><div class="shot__in" data-grow><img src="assets/projects/act/components.webp" width="960" height="805" alt="UI components sheet" loading="lazy" decoding="async"></div></figure><figure class="shot " data-rev><div class="shot__in" data-grow><img src="assets/projects/act/widgets.webp" width="1500" height="1100" alt="Widgets and cards used across the app" loading="lazy" decoding="async"></div></figure></div>
+    <section class="cs"><div class="cs__top"><h2 class="cs__h" data-rev>The result</h2><div class="cs__b">
+      <p data-rev>The work was recognised with two design awards and is now in customers’ hands.</p>
+    </div></div>
+      <div class="cs__wide"><ul class="tiles">
+        <li data-rev style="--d:0.00s"><h3>A’ Design Award</h3><p>Silver, 2024, for interface and user experience, awarded to Lollypop Design Studio. <a href="https://competition.adesignaward.com/ada-winner-design.php?ID=159375" target="_blank" rel="noopener">View the entry</a></p></li>
+        <li data-rev style="--d:0.07s"><h3>DNA Paris Award</h3><p>2024, for the ACT telecom app. <a href="https://terralogic.com/news_events/lollypop-design-studio-shines-at-the-dna-paris-awards-with-act-telecom-application-and-vi-vodafone-idea" target="_blank" rel="noopener">Studio announcement</a></p></li>
+        <li data-rev style="--d:0.14s"><h3>Launched</h3><p>Released by ACT as the <a href="https://bestmediainfo.com/2024/02/act-fibernet-relaunches-its-mobile-app-to-better-customer-experience" target="_blank" rel="noopener">ACT Super App</a>.</p></li>
+      </ul></div>
     </section>
 
     <section class="cs"><div class="cs__wide" style="margin:0"><figure class="shot " data-rev><div class="shot__in" data-grow><img src="assets/projects/act/closing.webp" width="1500" height="895" alt="ACT app screens arranged diagonally" loading="lazy" decoding="async"></div></figure></div></section>
 
     <a class="case__next" id="case-act-next" href="#case-vodafone-idea" data-case="vodafone-idea" data-rev><div><small>Next project</small><strong>Vodafone Idea</strong></div><span aria-hidden="true">↗</span></a>
   </article>
+
   <article class="case__in case__in--vi" id="case-vodafone-idea" hidden>
     <header class="vi-head">
       <svg class="vi-logo" viewBox="0 0 46 48" role="img" aria-label="Vi logo" data-rev><path fill-rule="evenodd" clip-rule="evenodd" d="M33.166 29.5208H40.6675V8.51251H33.166V29.5208ZM23.2141 8.51245L18.3579 28.0884L13.5016 8.51245H6L11.2116 29.5208H25.5042L30.7157 8.51245H23.2141Z" fill="#EE2737"/><path fill-rule="evenodd" clip-rule="evenodd" d="M41.001 36.0312C41.001 38.2783 39.1728 40.1001 36.9175 40.1001C34.6623 40.1001 32.834 38.2783 32.834 36.0312C32.834 33.7839 34.6623 31.962 36.9175 31.962C39.1728 31.962 41.001 33.7839 41.001 36.0312" fill="#FFC600"/></svg>
@@ -1733,7 +1865,7 @@ html.is-case .nav__hello:active { transform: scale(.97); }
       </form>
       <a class="lock__request" href="mailto:najahuiux@gmail.com?subject=Access%20request%3A%20Sony%20LIV&amp;body=Hi%20Najah%2C%0A%0ACould%20I%20have%20access%20to%20the%20Sony%20LIV%20case%20study%3F%0A%0A">Request access <span aria-hidden="true">↗</span></a>
     </div>
-    <script type="application/json" data-lock-payload data-src="locked/sony-live.0038295a41.json"></script>
+    <script type="application/json" data-lock-payload data-src="locked/sony-live.a6ba9ed93a.json"></script>
   </article>
   <article class="case__in" id="case-generic">
     <header>
@@ -1909,12 +2041,12 @@ html.is-case .nav__hello:active { transform: scale(.97); }
       const show = () => {
         if (!desktop.matches || !media) return;
         build(); peek.getBoundingClientRect();                        // start from the hidden pose
-        // size him to the room above the project; the picture eases back (at most 10%) when there is not enough of it
+        // a small guest, not the star: size him to the room above the project; the picture eases back (at most 4%) when there is not enough of it
         const mw = media.offsetWidth, mh = media.offsetHeight, room = card.getBoundingClientRect().top - pin.getBoundingClientRect().top;
-        const want = mw * 0.46, dip = Math.round(Math.min(mh * 0.1, Math.max(0, want * RATIO + 12 - room)));
+        const want = mw * 0.29, dip = Math.round(Math.min(mh * 0.04, Math.max(0, want * RATIO + 20 - room)));
         card.style.setProperty('--dip', dip + 'px');
         card.style.setProperty('--ease-back', (1 - dip / mh).toFixed(4));
-        card.style.setProperty('--pw', Math.round(Math.max(120, Math.min(want, (room + dip - 12) / RATIO))) + 'px');
+        card.style.setProperty('--pw', Math.round(Math.max(96, Math.min(want, (room + dip - 20) / RATIO))) + 'px');
         card.classList.add('is-peek');
       };
       const hide = () => { clearTimeout(wait); card.classList.remove('is-peek'); card.style.removeProperty('--lean'); };
