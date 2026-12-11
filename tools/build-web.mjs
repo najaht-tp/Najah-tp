@@ -70,7 +70,7 @@ html = html.replace('</title>', () => `</title>\n<link rel="modulepreload" href=
 const avatar = await sharp(rd('assets/avatar.png')).resize(160, 160, { fit: 'cover' }).png({ compressionLevel: 9 }).toBuffer();
 write('assets/avatar.png', avatar);
 for (const f of ['shimmer-texture.webp', 'cursor-sword.png', 'cursor-sword@2x.png', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png',
-  'monogram.svg', 'atmosphere.svg', 'available.svg', ]) copy('assets/' + f);
+  'monogram.svg', 'atmosphere.svg', 'available.svg', 'og.jpg', ]) copy('assets/' + f);
 for (const dir of ['loader', 'loader-v3', 'hero-v3', 'game', 'voice', 'music', 'shutter']) for (const f of fs.readdirSync(R + '/assets/' + dir)) if (!f.startsWith('.')) copy(`assets/${dir}/${f}`);
 const walk = (d) => fs.readdirSync(R + '/' + d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
 for (const f of walk('assets/projects')) {
