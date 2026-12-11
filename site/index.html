@@ -438,7 +438,19 @@ html.is-case .nav__home {
 html.is-case .nav__home:active { transform: scale(.94); }
 .nav__home svg { display: block; }
 @media (hover: hover) and (pointer: fine) { html.is-case .nav__home:hover { background: rgba(214, 214, 214, .16); border-color: rgba(214, 214, 214, .4); color: #fff; } }
-html.is-work .nav { position: sticky; top: 0; z-index: 20; background: var(--bg); }
+html.is-work .nav { position: sticky; top: 0; z-index: 20; background: var(--bg); transition: background-color .35s var(--ease-out); }
+/* The bar keeps its plain look through all the projects (and inside a case study). It turns into frosted "liquid" glass only once
+   the story section after the last project has reached it (.is-glass, set by the script below the top bar's). */
+html.is-work .nav::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s var(--ease-out);
+  background: linear-gradient(180deg, rgba(14, 22, 33, .78), rgba(9, 15, 23, .58));
+  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .07), 0 10px 30px rgba(0, 0, 0, .28);
+}
+html.is-work .nav::after { opacity: 1; transition: opacity .35s var(--ease-out); }
+html.is-work:not(.is-case) .nav.is-glass { background: transparent; }
+html.is-work:not(.is-case) .nav.is-glass::before { opacity: 1; }
+html.is-work:not(.is-case) .nav.is-glass::after { opacity: 0; }
 html.is-work .nav__back {
   display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 20px 0 16px; border-radius: 999px;
   font-size: 14px; font-weight: 500; letter-spacing: -.1px; text-decoration: none; color: #d6d6d6;
@@ -569,6 +581,83 @@ html.is-work .work { display: block; }
 html.is-case .work { display: none; }
 html.is-case .case { display: block; }
 .case__in { width: min(1120px, 100% - 2 * max(20px, calc(64 * var(--u)))); margin: 0 auto; padding: max(48px, calc(96 * var(--u))) 0 max(72px, calc(120 * var(--u))); }
+/* Leadership & Recognition: below the projects row (desktop scrolls on into it; phones reach it after the last project) */
+.lead { display: none; background: var(--bg); }
+html.is-work .lead { display: block; }
+html.is-case .lead { display: none; }
+.lead { --lead-fill: rgba(255, 255, 255, .045); }   /* no outlines in this section: surfaces are a faint lift of light on the dark */
+.lead__in { max-width: 1184px; margin: 0 auto; padding: 0 32px clamp(72px, 9vw, 128px); }
+.lead__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; padding: clamp(24px, 4vw, 48px); border-radius: 24px; background: var(--lead-fill); }
+.lead__eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #ff6e87; }
+.lead__text h3 { margin: 12px 0 0; font-size: clamp(26px, 3vw, 40px); font-weight: 600; line-height: 1.12; letter-spacing: -.025em; }
+.lead__text p { margin: 0; font-size: 16px; line-height: 1.65; color: #d8dde1; }
+.lead__text .lead__intro { margin-top: 18px; font-size: clamp(17px, 1.6vw, 20px); color: var(--ink); }
+.lead__text h4 { margin: 24px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.lead__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lead__chips li { padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: 13px; }
+.lead__shots { display: grid; gap: 14px; }
+.lead__shots img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.lead__shots img:last-child { aspect-ratio: 16 / 10; object-fit: cover; }
+.lead__awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0 0; padding: 0; list-style: none; }
+.lead__awards li { padding: 22px 18px; border-radius: 16px; background: var(--lead-fill); }
+.lead__awards h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.lead__awards a { color: var(--ink); text-underline-offset: 3px; }
+.lead__awards p { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.lead__link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 24px; padding: 0 20px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--ink); font-size: 14px; text-decoration: none; }
+.lead__link:focus-visible { outline: 2px solid #ff6e87; outline-offset: 2px; }
+.lead__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; }
+.lead__stats div { display: flex; flex-direction: column-reverse; justify-content: center; gap: 6px; padding: 28px 18px; border-radius: 16px; background: var(--lead-fill); text-align: center; }
+.lead__stats dt { font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.lead__stats dd { margin: 0; font-size: clamp(26px, 3vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -.025em; color: var(--ink); }
+.lead__figma { display: block; height: 1.1em; width: auto; margin-inline: auto; }
+/* the website card wears the event site's own look: cream, its logo and skyline, brown outlines with a hard offset shadow */
+.lead__card--dz { row-gap: 0; padding-bottom: 0; overflow: hidden; background: #fffaee; }
+.lead__card--dz .lead__eyebrow { color: #c4161c; }
+.lead__card--dz .lead__text h3 { margin-top: 18px; }
+.lead__dzlogo { display: block; width: min(100%, 300px); height: auto; }
+.lead__card--dz .lead__text p, .lead__card--dz .lead__text .lead__intro { color: #3b2a20; }
+.lead__card--dz .lead__text h4 { color: #7a5c48; }
+.lead__card--dz .lead__link { background: #4a2f22; color: #fffaee; }
+.lead__card--dz .lead__link:focus-visible { outline-color: #4a2f22; }
+.lead__card--dz .lead__stats div { background: rgba(74, 47, 34, .07); }
+.lead__card--dz .lead__stats dt { color: #7a5c48; }
+.lead__card--dz .lead__stats dd { color: #3b2a20; }
+.lead__skyline { grid-column: 1 / -1; display: block; width: 100%; max-width: 900px; height: auto; margin: 32px auto 0; padding-bottom: 20px; }
+@media (max-width: 900px) { .lead__card--dz .lead__dzlogo { margin-inline: auto; } .lead__card--dz .lead__stats { margin-top: 32px; } .lead__skyline { margin-top: 28px; padding-bottom: 16px; } }
+.lead__wide, .lead__card + .lead__card { margin: 20px 0 0; }
+.lead__wide img { display: block; width: 100%; height: auto; border-radius: 24px; }
+.lead__wide figcaption { margin-top: 12px; text-align: center; font-size: 13px; color: var(--muted); }
+/* the section reads as a story: numbered chapters, joined by a thin thread that draws down into each one as it arrives */
+.lead__chapter { position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(112px, 12vw, 152px) 0 32px; text-align: center; }
+.lead__chapter::before { content: ""; position: absolute; left: 50%; top: 20px; bottom: calc(100% - clamp(100px, 12vw - 12px, 140px) + 36px); width: 1px; background: linear-gradient(180deg, transparent, var(--red)); transform: scaleY(0); transform-origin: top; transition: transform 1s var(--ease-apple) .15s; }
+.lead__chapter.in::before { transform: scaleY(1); }
+.lead__no { position: absolute; top: clamp(100px, 12vw - 12px, 140px); left: 50%; translate: -50% -100%; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .08); font-size: 12px; font-weight: 600; color: var(--ink); }
+.lead__chapter p { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.lead__chapter h2 { margin: 10px 0 0; font-size: clamp(28px, 3.4vw, 44px); font-weight: 600; line-height: 1.12; letter-spacing: -.025em; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .lead__chapter::before { transform: none; transition: none; } }
+/* the two Lollypop awards: a matched pair. Same frame (3:2, so two 3:4 trophy photos fill it exactly), same type, same height */
+.lead__duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.lead__win { display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: var(--lead-fill); }
+.lead__media { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 2px; aspect-ratio: 3 / 2; }
+.lead__media--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lead__media img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.lead__body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 28px; padding: clamp(24px, 3vw, 32px); }
+.lead__body .lead__text { flex: 1 1 260px; }
+.lead__win .lead__text h3 { margin-top: 10px; font-size: clamp(24px, 2.2vw, 30px); }
+.lead__win .lead__text .lead__intro { margin-top: 12px; font-size: 16px; color: #c3cad1; }
+.lead__cert { flex: 0 0 148px; width: 148px; height: auto; border-radius: 8px; box-shadow: 0 12px 28px rgba(0, 0, 0, .45); }
+@media (max-width: 900px) {
+  .lead__in { padding-inline: var(--side); text-align: center; }
+  .lead__card, .lead__awards { grid-template-columns: minmax(0, 1fr); }
+  .lead__duo { grid-template-columns: minmax(0, 1fr); }
+  .lead__body { flex-direction: column; align-items: center; }
+  .lead__body .lead__text { flex: none; }
+  .lead__cert { flex: none; width: min(100%, 260px); }
+  .lead__chips { justify-content: center; }
+}
+@media (max-width: 600px) { .lead__card { padding: 22px 18px; } }
+@media (max-width: 360px) { .lead__stats div { padding-inline: 8px; } .lead__stats dt { font-size: 11px; letter-spacing: .4px; } }
+
 [data-rev] { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity .9s var(--ease-apple), transform .9s var(--ease-apple); }
 [data-rev].in { opacity: 1; transform: none; }
 .case__eyebrow { margin: 0 0 18px; font-size: 12px; font-weight: 500; letter-spacing: 1.25px; text-transform: uppercase; color: var(--muted); }
@@ -1165,6 +1254,9 @@ html.is-case .nav__hello:active { transform: scale(.97); }
   /* the title row lines up with the picture, but never gets narrower than the name + "Explore project" need */
   .work__col .card:has(.card__media--img) .card__meta { width: max(var(--cw), min(100%, 300px)); margin-inline: auto; }
   .work__col .card__row { flex-wrap: wrap; row-gap: 10px; }
+  /* the page goes on below the projects: let the heading leave together with the last project instead of sliding over it */
+  .work__intro { margin-bottom: max(360px, calc(100svh - var(--nav-h) - var(--mt))); }
+  .work__intro + .work__col { margin-top: calc(-1 * max(360px, calc(100svh - var(--nav-h) - var(--mt)))); }
 }
 
 /* Tablets in portrait (601-900px): the same idea as phones. The ninja takes the height the first screen has left and is scaled up, the
@@ -1472,6 +1564,84 @@ html.is-case .nav__hello:active { transform: scale(.97); }
           </a>
         </div>
       </div>
+    </div>
+  </section>
+  <!-- Leadership and recognition: follows the last project on the My Projects page (no visible heading, by choice) -->
+  <section class="lead" id="leadership" aria-label="Leadership and recognition">
+    <div class="lead__in">
+      <header class="lead__chapter" data-rev><span class="lead__no" aria-hidden="true">01</span><p>Before the event</p><h2>Designing the website</h2></header>
+      <article class="lead__card lead__card--dz" data-rev>
+        <div class="lead__text">
+          <span class="lead__eyebrow">Website design · Lollypop</span>
+          <h3><img class="lead__dzlogo" src="assets/projects/leadership/designathon-logo.webp" width="566" height="280" alt="Designathon 2025" loading="lazy" decoding="async"></h3>
+          <p class="lead__intro">I designed the Designathon 2025 website and was responsible for it end to end.</p>
+          <h4>What it had to do</h4>
+          <p>Take a designer from first look to registration, with event details, rules, jury, mentors, partners, past editions and common questions in one place.</p>
+          <a class="lead__link" href="https://lollypop.design/designathon-2025/" target="_blank" rel="noopener">View the website <span aria-hidden="true">↗</span></a>
+        </div>
+        <dl class="lead__stats">
+          <div><dt>Edition</dt><dd>6th</dd></div>
+          <div><dt>Format</dt><dd>24 hours</dd></div>
+          <div><dt>Designers</dt><dd>120+</dd></div>
+          <div><dt>Figma community partner</dt><dd><svg class="lead__figma" viewBox="0 0 38 57" aria-hidden="true" focusable="false"><path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 1 9.5 0H19v19H9.5A9.5 9.5 0 0 1 0 9.5Z"/><path fill="#ff7262" d="M19 0h9.5a9.5 9.5 0 1 1 0 19H19Z"/><path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 1 9.5 19H19v19H9.5A9.5 9.5 0 0 1 0 28.5Z"/><circle fill="#1abcfe" cx="28.5" cy="28.5" r="9.5"/><path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 0 1-19 0Z"/></svg></dd></div>
+        </dl>
+        <img class="lead__skyline" src="assets/projects/leadership/designathon-skyline.webp" width="1342" height="374" alt="" loading="lazy" decoding="async">
+      </article>
+      <header class="lead__chapter" data-rev><span class="lead__no" aria-hidden="true">02</span><p>At the event</p><h2>Leading a team</h2></header>
+      <article class="lead__card" data-rev>
+        <div class="lead__text">
+          <span class="lead__eyebrow">Lollypop Designathon 2025</span>
+          <h3>Leading The Figmates</h3>
+          <p class="lead__intro">I led a team through a 24-hour designathon to design a “Creative Copilot”: an AI assistant that boosts creativity without being just another chat box.</p>
+          <h4>The hard part</h4>
+          <p>Most of our time went into finding the right idea.</p>
+          <h4>My role</h4>
+          <p>I kept the team moving through mentor feedback and restarts until we had a concept to present.</p>
+          <h4>What we delivered</h4>
+          <ul class="lead__chips"><li>Wireframes</li><li>UI</li><li>Short video</li><li>Presentation</li></ul>
+        </div>
+        <div class="lead__shots">
+          <img src="assets/projects/leadership/mentoring.webp" width="1200" height="800" alt="Najah talking through ideas with teammates at the designathon" loading="lazy" decoding="async">
+          <img src="assets/projects/leadership/team.webp" width="720" height="608" alt="Designathon participants posing together in event T-shirts" loading="lazy" decoding="async">
+        </div>
+      </article>
+      <figure class="lead__wide" data-rev><img src="assets/projects/leadership/designathon-all.webp" width="1200" height="800" alt="Everyone at the Lollypop Designathon 2025, gathered for a group photo" loading="lazy" decoding="async"><figcaption>Lollypop Designathon 2025, all participants</figcaption></figure>
+
+      <header class="lead__chapter" data-rev><span class="lead__no" aria-hidden="true">03</span><p>Recognition</p><h2>Awards</h2></header>
+      <div class="lead__duo">
+        <article class="lead__win" data-rev>
+          <div class="lead__media lead__media--pair">
+            <img src="assets/projects/leadership/rising-star.webp" width="900" height="1200" alt="Rising Star Award 2026 trophy presented to Muhammad Najah T P" loading="lazy" decoding="async">
+            <img src="assets/projects/leadership/rising-star-hand.webp" width="480" height="640" alt="The Rising Star trophy held up in front of a laptop" loading="lazy" decoding="async">
+          </div>
+          <div class="lead__body">
+            <div class="lead__text">
+              <span class="lead__eyebrow">Lollypop · SURGE 2026</span>
+              <h3>Rising Star Award</h3>
+              <p class="lead__intro">Recognised as a Rising Star at the SURGE 2026 awards.</p>
+            </div>
+          </div>
+        </article>
+        <article class="lead__win" data-rev>
+          <div class="lead__media">
+            <img src="assets/projects/leadership/award-day.webp" width="1200" height="800" alt="Najah receiving the Above and Beyond certificate in front of colleagues" loading="lazy" decoding="async">
+          </div>
+          <div class="lead__body">
+            <div class="lead__text">
+              <span class="lead__eyebrow">Lollypop</span>
+              <h3>Above &amp; Beyond</h3>
+              <p class="lead__intro">Awarded for ownership, attention to detail and collaboration in building a design system that raised overall project quality.</p>
+            </div>
+            <img class="lead__cert" src="assets/projects/leadership/certificate.webp" width="556" height="392" alt="Above and Beyond certificate presented to Muhammad Najah TP" loading="lazy" decoding="async">
+          </div>
+        </article>
+      </div>
+
+      <ul class="lead__awards" aria-label="More awards">
+        <li data-rev><h3>Popstars</h3><p>Recognised as Ultimate Team Player.</p></li>
+        <li data-rev style="--d:.06s"><h3>DNA Paris Award</h3><p>For <a href="#case-act" data-case="act">ACT Fibernet</a>, a broadband app redesigned at Lollypop.</p></li>
+        <li data-rev style="--d:.12s"><h3>A’ Design Award, Silver</h3><p>For <a href="#case-act" data-case="act">ACT Fibernet</a>, in interface and user experience design.</p></li>
+      </ul>
     </div>
   </section>
   <section class="case" id="case" aria-label="Case study">
@@ -1876,7 +2046,7 @@ html.is-case .nav__hello:active { transform: scale(.97); }
       </form>
       <a class="lock__request" href="mailto:najahuiux@gmail.com?subject=Access%20request%3A%20Sony%20LIV&amp;body=Hi%20Najah%2C%0A%0ACould%20I%20have%20access%20to%20the%20Sony%20LIV%20case%20study%3F%0A%0A">Request access <span aria-hidden="true">↗</span></a>
     </div>
-    <script type="application/json" data-lock-payload data-src="locked/sony-live.950af8ab88.json"></script>
+    <script type="application/json" data-lock-payload data-src="locked/sony-live.58cb4c5eea.json"></script>
   </article>
   <article class="case__in" id="case-generic">
     <header>
@@ -2382,7 +2552,14 @@ html.is-case .nav__hello:active { transform: scale(.97); }
   btn.addEventListener('click', (e) => { const now = performance.now(); if (now - lastToggle < 400) { e.preventDefault(); return; } lastToggle = now; set(btn.getAttribute('aria-expanded') !== 'true'); });
   // the glass behind the bar appears only once the page has scrolled
   const bar = document.querySelector('.nav'); let tick = 0;
-  const upd = () => { tick = 0; if (bar) bar.classList.toggle('is-scrolled', scrollY > 8); };
+  const story = document.getElementById('leadership');
+  const upd = () => {
+    tick = 0; if (!bar) return;
+    bar.classList.toggle('is-scrolled', scrollY > 8);
+    // projects page: glass only once the story section has reached the bar (it is not laid out in other views)
+    const s = story || document.getElementById('leadership');
+    bar.classList.toggle('is-glass', !!s && s.offsetHeight > 0 && s.getBoundingClientRect().top <= bar.offsetHeight);
+  };
   addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(upd); }, { passive: true }); upd();
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); } });
@@ -2863,6 +3040,15 @@ window.najahSound = window.najahSound || { on: false };   // shared by the whoos
     e.preventDefault();
     scrollTo({ top: 0, left: 0, behavior: still.matches ? 'auto' : 'smooth' });
   });
+})();
+</script>
+<script>
+// Leadership & Recognition fades up as it scrolls into view (the case studies run their own reveals)
+(() => {
+  const items = document.querySelectorAll('.lead [data-rev]');
+  if (!window.IntersectionObserver) { items.forEach((el) => el.classList.add('in')); return; }
+  const io = new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  items.forEach((el) => io.observe(el));
 })();
 </script>
 </body>
