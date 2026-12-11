@@ -1708,7 +1708,7 @@ html.is-case .nav__hello:active { transform: scale(.97); }
       </form>
       <a class="lock__request" href="mailto:najahuiux@gmail.com?subject=Access%20request%3A%20Sony%20LIV&amp;body=Hi%20Najah%2C%0A%0ACould%20I%20have%20access%20to%20the%20Sony%20LIV%20case%20study%3F%0A%0A">Request access <span aria-hidden="true">↗</span></a>
     </div>
-    <script type="application/json" data-lock-payload data-src="locked/sony-live.94d3e10527.json"></script>
+    <script type="application/json" data-lock-payload data-src="locked/sony-live.f7a109e627.json"></script>
   </article>
   <article class="case__in" id="case-generic">
     <header>
@@ -2049,7 +2049,7 @@ html.is-case .nav__hello:active { transform: scale(.97); }
     [NINJA, ...[...work.querySelectorAll('.card__media img')].slice(0, 2).map((im) => im.getAttribute('src'))]
       .forEach((src) => { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); });
   }, 7000);
-  let cutting = false, wheelSum = 0, wheelAt = 0, quietAt = 0, touchY = null;
+  let cutting = false, wheelSum = 0, wheelAt = 0, quietAt = 0, freeAt = 0, touchY = null;
   const ready = () => !cutting && !busy && viewNow() === 'hero' && !root.classList.contains('is-loading') && !root.classList.contains('is-game')
     && document.getElementById('nav-toggle')?.getAttribute('aria-expanded') !== 'true'
     && innerHeight + scrollY >= document.documentElement.scrollHeight - 4;        // a tall phone home scrolls normally first
@@ -2093,14 +2093,15 @@ html.is-case .nav__hello:active { transform: scale(.97); }
       slash(0);
       await move('0%', '101%', 900, GLIDE);
     } catch (e) {}
-    box.remove(); cutting = false; quietAt = performance.now();
+    box.remove(); cutting = false; quietAt = performance.now(); freeAt = quietAt + 250;
   };
-  // the leftover momentum of the same swipe must not scroll the project row that has just appeared
+  // The leftover momentum of the same swipe must not scroll the project row that has just appeared. This is capped at a quarter
+  // of a second after the shutter lifts: someone who keeps scrolling must never stay locked out.
   const swallow = (e) => {
     const now = performance.now();
     if (cutting) { quietAt = now; e.preventDefault(); return true; }
-    if (quietAt && now - quietAt < 160) { quietAt = now; e.preventDefault(); return true; }
-    quietAt = 0; return false;
+    if (now < freeAt && now - quietAt < 160) { quietAt = now; e.preventDefault(); return true; }
+    return false;
   };
   addEventListener('wheel', (e) => {
     if (swallow(e) || e.ctrlKey || e.deltaY <= 0 || !ready()) return;
