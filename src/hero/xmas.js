@@ -117,9 +117,13 @@ function drawBulb(ctx, p) {
 
 function drawFlake(ctx, p) {
   const r = p.size;
-  ctx.strokeStyle = 'rgba(235,242,255,.92)'; ctx.lineWidth = Math.max(0.8, r * 0.16); ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(240,246,255,.95)'; ctx.lineWidth = Math.max(0.7, r * 0.12); ctx.lineCap = 'round';
   ctx.beginPath();
-  for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3; ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(-Math.cos(a) * r, -Math.sin(a) * r); }
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3, c = Math.cos(a), s = Math.sin(a);
+    ctx.moveTo(0, 0); ctx.lineTo(c * r, s * r);
+    for (const k of [0.55]) for (const d of [-0.9, 0.9]) { const bx = c * r * k, by = s * r * k; ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a + d) * r * 0.32, by + Math.sin(a + d) * r * 0.32); }
+  }
   ctx.stroke();
 }
 
@@ -173,12 +177,19 @@ function drawSock(ctx, p) {
 }
 const MISC = { tree: drawTree, bell: drawBell, sock: drawSock };
 
-export function createXmas() {
+export function createXmas(opts = {}) {
+  const snow = !!opts.snowOnly;                                                                       // cursor mode on desktop: only slow white snowflakes
   const items = [];
   let hx = 0, hy = 0, lastFeed = -1e9;
   let acc = 0, lastSpawn = 0;
   const MAX = 34;
   function spawn(x, y, vx, vy, now) {
+    if (snow) {
+      if (items.length >= 26 || now - lastSpawn < 70) return;
+      lastSpawn = now;
+      items.push(build('flake', rnd(1.0, 1.6), x + rnd(-6, 6), y + rnd(-4, 8), vx * 0.05 + rnd(-22, 22), rnd(-24, 0), 0.3));
+      return;
+    }
     if (items.length >= MAX + 22 || now - lastSpawn < 36) return;
     lastSpawn = now;
     if (Math.random() < 0.7) {                                                                        // a twinkle comes with most items
@@ -224,7 +235,7 @@ export function createXmas() {
     draw(ctx, dt, W, H, now) {
       const s = dt / 1000;
       const glow = Math.max(0, 1 - (now - lastFeed) / 260);                                            // a soft multicolour light at the cursor that slowly changes colour
-      if (glow > 0.02) {
+      if (!snow && glow > 0.02) {
         const t = now / 700, i = Math.floor(t) % LIGHTS.length, f = t - Math.floor(t), a = LIGHTS[i], b = LIGHTS[(i + 1) % LIGHTS.length];
         const c = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f].map((q) => q | 0);
         ctx.save(); ctx.translate(hx, hy); halo(ctx, c, 46, (0.30 * glow).toFixed(3)); ctx.restore();
@@ -253,10 +264,10 @@ export function createXmas() {
         else { ctx.rotate(p.rz); drawFlake(ctx, p); }
           ctx.restore(); continue;
         }
-        const g = p.flake ? 160 : p.drop ? 480 : 1500 * p.z, term = p.flake ? 110 : p.drop ? 300 : 1000 * p.z;
+        const g = p.flake ? 70 : p.drop ? 480 : 1500 * p.z, term = p.flake ? 46 : p.drop ? 300 : 1000 * p.z;
         p.vy = Math.min(term, p.vy + g * s);
         p.vx *= Math.pow(p.flake ? 0.5 : p.drop ? 0.55 : 0.35, s);
-        if (p.flake) p.vx += Math.sin(p.age * 0.004 + p.ph) * 60 * s * 6;
+        if (p.flake) p.vx += Math.sin(p.age * 0.0022 + p.ph) * 60 * s * 2.5;
         p.x += p.vx * s; p.y += p.vy * s;
         p.ry += p.sy * s; p.rx += p.sx * s; p.rz += p.sz * s; p.tw = 0.75 + 0.25 * Math.sin(p.age * 0.012 + p.ph);
         if (p.y > H + 50 || p.x < -50 || p.x > W + 50) { items.splice(i, 1); continue; }

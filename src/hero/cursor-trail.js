@@ -20,7 +20,7 @@ export function initCursorTrail() {
 
   const LIFE = 620, MAXPTS = 60;                          // ms a point of the tail lives
   const pts = [];
-  const xmas = xmasOn() ? createXmas() : null;            // Christmas window: small gifts, baubles and lights shed from the cursor and fall away
+  const xmas = xmasOn() ? createXmas({ snowOnly: true }) : null;            // Christmas window: small gifts, baubles and lights shed from the cursor and fall away
   let px = 0, py = 0, fx = 0, fy = 0, have = false, active = false, lastMove = 0, raf = 0, lastT = 0, energy = 0;
   const live = () => !root.classList.contains('is-work') && !root.classList.contains('is-case') && !root.classList.contains('is-loading') && !document.querySelector('.sr');
   const bar = document.querySelector('header.nav, .nav');
