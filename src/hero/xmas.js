@@ -352,11 +352,13 @@ export function initSleigh(hero) {
   new IntersectionObserver((e) => { inView = e[0].isIntersecting; }, { threshold: 0.3 }).observe(hero);
 
   function fly() {
-    flying = true; dir = -dir;
+    flying = true; dir = Math.random() < 0.65 ? -dir : dir;                          // mostly the opposite way to last time, sometimes the same
     const sc = Math.max(0.66, Math.min(1.25, W / 900)), D = W < 700 ? 7600 : 9200;                 // slower and smaller on a phone's narrow screen
-    const x0 = dir > 0 ? -330 * sc : W + 330 * sc, x1 = dir > 0 ? W + 60 * sc : -60 * sc, y0 = H * (dir > 0 ? 0.7 : 0.6), y1 = H * (dir > 0 ? 0.14 : 0.12), sparks = [];
+    const x0 = dir > 0 ? -330 * sc : W + 330 * sc, x1 = dir > 0 ? W + 60 * sc : -60 * sc, sparks = [];
+    const trav = Math.abs(x1 - x0), y0 = H * rnd(0.16, 0.8);                                         // a different start height and slope every pass: climbing, diving or level
+    const y1 = Math.max(H * 0.08, Math.min(H * 0.88, y0 + rnd(-1, 1) * Math.min(trav * 0.5, H * 0.6))), bow = rnd(-1, 1) * H * 0.03;
     const t0 = performance.now(); let last = t0, emit = 0, nextDrop = 1400;
-    const pos = (u) => ({ x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u + Math.sin(u * Math.PI * 2) * H * 0.025 });
+    const pos = (u) => ({ x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u + Math.sin(u * Math.PI * 2) * bow });
     (function f(now) {
       const dt = Math.min(48, now - last); last = now;
       const u = (now - t0) / D;
