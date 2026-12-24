@@ -20,7 +20,7 @@ const GIFTS = [{ box: RED, rib: GOLD }, { box: IVORY, rib: RED }, { box: GREEN, 
 const BALLS = [RED, GOLD, GREEN, BLUE, PURPLE, PINK, TEAL, ORANGE, IVORY];
 const BULBS = [[255, 200, 90], [255, 70, 80], [90, 220, 140], [90, 170, 255], [190, 120, 255], [255, 130, 190], [80, 230, 220]];
 const LIGHTS = [...BULBS, [255, 240, 220]];
-const KINDS = ['gift', 'gift', 'gift', 'ball', 'ball', 'ball', 'star', 'cane', 'bulb', 'bulb', 'flake'];
+const KINDS = ['gift', 'gift', 'gift', 'gift', 'ball', 'ball', 'ball', 'star', 'cane', 'bulb', 'bulb', 'tree', 'bell', 'sock', 'flake'];
 
 // light from the upper left, a little towards the viewer
 const L = (() => { const x = -0.45, y = -0.7, z = 0.55, n = Math.hypot(x, y, z); return [x / n, y / n, z / n]; })();
@@ -41,6 +41,7 @@ const FACES = [
   { n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, -1] }, { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
 ];
 function drawGift(ctx, p) {
+  ctx.scale(p.aw || 1, p.ah || 1);
   const s = p.size, { box, rib } = p.col, vis = [];
   for (const f of FACES) {
     const n = rot(f.n, p.ry, p.rx, p.rz);
@@ -140,7 +141,37 @@ function halo(ctx, c, r, a) {
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
 }
-const mainColor = (p) => (p.kind === 'gift' ? p.col.box : p.kind === 'star' ? GOLD : p.kind === 'cane' ? RED : p.col);
+const mainColor = (p) => (p.kind === 'gift' ? p.col.box : p.kind === 'star' || p.kind === 'bell' ? GOLD : p.kind === 'cane' || p.kind === 'sock' ? RED : p.kind === 'tree' ? GREEN : p.col);
+
+function drawTree(ctx, p) {
+  const r = p.size * 1.1;
+  const g = ctx.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, mix(GREEN, 1.35)); g.addColorStop(1, mix(GREEN, 0.5));
+  ctx.fillStyle = mix([110, 70, 40], 1); ctx.fillRect(-r * 0.15, r * 0.7, r * 0.3, r * 0.34);
+  ctx.fillStyle = g;
+  for (const [a, b, w] of [[-1.25, -0.3, 0.6], [-0.75, 0.25, 0.85], [-0.25, 0.8, 1.05]]) { ctx.beginPath(); ctx.moveTo(0, a * r); ctx.lineTo(w * r, b * r); ctx.lineTo(-w * r, b * r); ctx.closePath(); ctx.fill(); }
+  [[-0.35, -0.2], [0.4, 0.3], [-0.5, 0.55], [0.15, -0.55], [0.6, 0.68]].forEach(([x, y], i) => { ctx.fillStyle = `rgb(${LIGHTS[(i + ((p.ph * 3) | 0)) % LIGHTS.length].join(',')})`; ctx.beginPath(); ctx.arc(x * r, y * r, r * 0.09, 0, TAU); ctx.fill(); });
+  ctx.save(); ctx.translate(0, -r * 1.3); starPath(ctx, r * 0.32, r * 0.14); ctx.fillStyle = mix(GOLD, 1.15); ctx.fill(); ctx.restore();
+}
+function drawBell(ctx, p) {
+  const r = p.size;
+  const g = ctx.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, mix(GOLD, 0.7)); g.addColorStop(0.35, mix(GOLD, 1.35)); g.addColorStop(1, mix(GOLD, 0.65));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-r * 0.9, r * 0.65); ctx.bezierCurveTo(-r * 0.85, -r * 0.1, -r * 0.55, -r * 0.9, 0, -r * 0.9);
+  ctx.bezierCurveTo(r * 0.55, -r * 0.9, r * 0.85, -r * 0.1, r * 0.9, r * 0.65); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = mix(GOLD, 0.55); ctx.beginPath(); ctx.ellipse(0, r * 0.65, r * 0.9, r * 0.2, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = mix(GOLD, 1.1); ctx.beginPath(); ctx.arc(0, r * 0.85, r * 0.22, 0, TAU); ctx.fill();
+  ctx.fillStyle = mix(RED, 1); ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 1.0, r * 0.3, r * 0.17, -0.4, 0, TAU); ctx.ellipse(r * 0.3, -r * 1.0, r * 0.3, r * 0.17, 0.4, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-r * 0.42, -r * 0.2, r * 0.1, r * 0.34, 0.1, 0, TAU); ctx.fill();
+}
+function drawSock(ctx, p) {
+  const r = p.size;
+  const g = ctx.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, mix(RED, 1.25)); g.addColorStop(1, mix(RED, 0.6));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-r * 0.4, -r); ctx.lineTo(r * 0.4, -r); ctx.lineTo(r * 0.4, r * 0.2); ctx.quadraticCurveTo(r * 1.1, r * 0.2, r * 1.05, r * 0.7);
+  ctx.quadraticCurveTo(r * 1.0, r * 1.0, r * 0.5, r * 1.0); ctx.lineTo(-r * 0.2, r * 1.0); ctx.quadraticCurveTo(-r * 0.5, r * 0.95, -r * 0.4, r * 0.4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = mix(GOLD, 1); ctx.beginPath(); ctx.ellipse(r * 0.8, r * 0.82, r * 0.25, r * 0.17, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = mix(IVORY, 1); ctx.fillRect(-r * 0.52, -r * 1.1, r * 1.04, r * 0.4);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-r * 0.26, -r * 0.6, r * 0.1, r * 0.8);
+}
+const MISC = { tree: drawTree, bell: drawBell, sock: drawSock };
 
 export function createXmas() {
   const items = [];
@@ -154,20 +185,39 @@ export function createXmas() {
       items.push({ kind: 'spark', x: x + rnd(-8, 8), y: y + rnd(-8, 8), vx: rnd(-50, 50), vy: rnd(-40, 30), age: 0, life: rnd(550, 950), z: 1, size: rnd(4, 8), col: pick(LIGHTS), tw: 1, ph: rnd(0, TAU), ry: 0, rx: 0, rz: 0, sy: 0, sx: 0, sz: 0 });
     }
     if (items.filter((q) => q.kind !== 'spark').length >= MAX) return;
-    const kind = pick(KINDS);
-    const z = rnd(0.85, 1.3);                                                                         // depth: nearer ones are bigger and fall a little faster
-    const p = { kind, x, y, vx: vx * 0.12 + rnd(-70, 70), vy: Math.min(0, vy * 0.08) + rnd(-80, 10), age: 0, z,
-      ry: rnd(0, TAU), rx: rnd(0, TAU), rz: rnd(0, TAU), sy: rnd(-4, 4), sx: rnd(-3, 3), sz: rnd(-3, 3), tw: 1, ph: rnd(0, TAU) };
-    if (kind === 'gift') { p.size = rnd(5.5, 8) * z; p.col = pick(GIFTS); }
+    items.push(build(pick(KINDS), rnd(0.85, 1.3), x, y, vx * 0.12 + rnd(-70, 70), Math.min(0, vy * 0.08) + rnd(-80, 10), 1));   // depth: nearer ones are bigger
+  }
+  function build(kind, z, x, y, vx, vy, spin) {
+    const p = { kind, x, y, vx, vy, age: 0, z,
+      ry: rnd(0, TAU), rx: rnd(0, TAU), rz: rnd(0, TAU), sy: rnd(-4, 4) * spin, sx: rnd(-3, 3) * spin, sz: rnd(-3, 3) * spin, tw: 1, ph: rnd(0, TAU) };
+    if (kind === 'gift') { p.size = rnd(5.5, 8) * z; p.col = pick(GIFTS); p.aw = rnd(0.85, 1.3); p.ah = rnd(0.85, 1.3); }   // boxes come in different proportions
     else if (kind === 'ball') { p.size = rnd(5.5, 8) * z; p.col = pick(BALLS); p.band = Math.random() < 0.4; }
     else if (kind === 'star') { p.size = rnd(7, 10) * z; p.sy = rnd(-6, 6); }
     else if (kind === 'cane') { p.size = rnd(20, 27) * z; p.sy = rnd(-3, 3); }
     else if (kind === 'bulb') { p.size = rnd(4.5, 6.5) * z; p.col = pick(BULBS); }
+    else if (kind === 'tree') p.size = rnd(7, 10) * z;
+    else if (kind === 'bell') p.size = rnd(5.5, 7.5) * z;
+    else if (kind === 'sock') p.size = rnd(6.5, 9) * z;
     else { p.size = rnd(4, 7) * z; p.flake = true; }
-    items.push(p);
+    return p;
   }
   return {
     get count() { return items.length; },
+    // touch devices: one small piece now and then drifts down from the top of the screen, slowly, swaying a little
+    ambient(W, now, maxLive) {
+      if (items.length >= maxLive || now - lastSpawn < rnd(900, 1700)) return;
+      lastSpawn = now;
+      const kind = pick(KINDS), p = build(kind, rnd(0.8, 1.1), 0, -30, 0, rnd(80, 125), 0.3);
+      p.amb = true; p.x0 = rnd(W * 0.06, W * 0.94); p.x = p.x0; p.sway = rnd(8, 20); p.sw = rnd(0.0008, 0.0015);
+      if (kind === 'cane') p.size *= 0.85;
+      items.push(p);
+    },
+    // a present dropped from the sleigh: falls gracefully, tumbling, with a little forward drift
+    dropGift(x, y, vx) {
+      const kind = Math.random() < 0.8 ? 'gift' : pick(['ball', 'bell', 'sock', 'star']);
+      const p = build(kind, rnd(1.25, 1.6), x, y, vx, rnd(-10, 25), 1.1); p.drop = true; items.push(p);
+    },
+    fadeAll: 1,
     clear() { items.length = 0; },
     // called every frame with how far the pointer head moved; sheds one item per ~64 px of travel
     feed(dist, x, y, vx, vy, now) { hx = x; hy = y; lastFeed = now; acc += dist; while (acc > 46) { acc -= 46; spawn(x, y, vx, vy, now); } },
@@ -186,9 +236,26 @@ export function createXmas() {
           const k = p.age / p.life; if (k >= 1) { items.splice(i, 1); continue; }
           ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = Math.min(1, k * 6) * (1 - k * k); drawSpark(ctx, p); ctx.restore(); continue;
         }
-        const g = p.flake ? 160 : 1500 * p.z, term = p.flake ? 110 : 1000 * p.z;
+        if (p.amb) {                                                                                   // ambient fall: steady slow speed, gentle sway, soft in and out
+          p.y += p.vy * s; p.x = p.x0 + Math.sin(p.age * p.sw + p.ph) * p.sway;
+          p.ry += p.sy * s; p.rx += p.sx * s; p.rz += p.sz * s; p.tw = 0.75 + 0.25 * Math.sin(p.age * 0.004 + p.ph);
+          if (p.y > H + 40) { items.splice(i, 1); continue; }
+          const a = Math.min(1, (p.y + 20) / 110, (H - p.y + 20) / 150) * this.fadeAll * 0.92;
+          if (a <= 0.01) { if (this.fadeAll <= 0.01) items.splice(i, 1); continue; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = a;
+          if (p.kind !== 'flake' && p.kind !== 'bulb') halo(ctx, mainColor(p), p.size * 2.8, (0.2 * p.z).toFixed(3));
+          if (p.kind === 'gift') drawGift(ctx, p);
+          else if (p.kind === 'ball') { ctx.rotate(Math.sin(p.age * 0.002 + p.ph) * 0.2); drawBall(ctx, p); }
+          else if (p.kind === 'star') { ctx.rotate(Math.sin(p.rz) * 0.5); drawStar(ctx, p); }
+          else if (p.kind === 'cane') { ctx.rotate(Math.sin(p.age * 0.0017 + p.ph) * 0.35); drawCane(ctx, p); }
+          else if (p.kind === 'bulb') { ctx.rotate(Math.sin(p.age * 0.002 + p.ph) * 0.25); drawBulb(ctx, p); }
+          else if (MISC[p.kind]) { ctx.rotate(Math.sin(p.age * 0.003 + p.ph) * 0.3); MISC[p.kind](ctx, p); }
+        else { ctx.rotate(p.rz); drawFlake(ctx, p); }
+          ctx.restore(); continue;
+        }
+        const g = p.flake ? 160 : p.drop ? 480 : 1500 * p.z, term = p.flake ? 110 : p.drop ? 300 : 1000 * p.z;
         p.vy = Math.min(term, p.vy + g * s);
-        p.vx *= Math.pow(p.flake ? 0.5 : 0.35, s);
+        p.vx *= Math.pow(p.flake ? 0.5 : p.drop ? 0.55 : 0.35, s);
         if (p.flake) p.vx += Math.sin(p.age * 0.004 + p.ph) * 60 * s * 6;
         p.x += p.vx * s; p.y += p.vy * s;
         p.ry += p.sy * s; p.rx += p.sx * s; p.rz += p.sz * s; p.tw = 0.75 + 0.25 * Math.sin(p.age * 0.012 + p.ph);
@@ -203,9 +270,171 @@ export function createXmas() {
         else if (p.kind === 'star') { ctx.rotate(Math.sin(p.rz) * 0.5); drawStar(ctx, p); }
         else if (p.kind === 'cane') { ctx.rotate(p.rz * 0.35 + Math.sin(p.age * 0.005) * 0.4); drawCane(ctx, p); }
         else if (p.kind === 'bulb') { ctx.rotate(Math.sin(p.age * 0.005 + p.ph) * 0.3); drawBulb(ctx, p); }
+        else if (MISC[p.kind]) { ctx.rotate(Math.sin(p.age * 0.003 + p.ph) * 0.3); MISC[p.kind](ctx, p); }
         else { ctx.rotate(p.rz); drawFlake(ctx, p); }
         ctx.restore();
       }
     },
   };
+}
+
+// Touch / no-cursor devices (phones, tablets): the same pieces drift down from the top of the hero, slowly and sparsely, instead of following a pointer.
+export function initXmasFall(hero) {
+  const root = document.documentElement;
+  const cv = document.createElement('canvas');
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:3500;pointer-events:none';
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'), x = createXmas();
+  let W = 0, H = 0, raf = 0, last = 0, inView = true;
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); };
+  size(); addEventListener('resize', size);
+  const live = () => inView && !document.hidden && !root.classList.contains('is-work') && !root.classList.contains('is-case') && !root.classList.contains('is-loading') && !document.querySelector('.sr');
+  const maxLive = () => (W >= 700 ? 14 : 9);
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(48, now - last); last = now;
+    const on = live();
+    x.fadeAll += ((on ? 1 : 0) - x.fadeAll) * Math.min(1, dt / (on ? 600 : 220));              // leaving the hero fades the pieces out instead of cutting them
+    if (on) x.ambient(W, now, maxLive());
+    ctx.clearRect(0, 0, W, H);
+    x.draw(ctx, dt, W, H, now);
+    if (x.count || on) raf = requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!raf && live()) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  new IntersectionObserver((e) => { inView = e[0].isIntersecting; wake(); }, { threshold: 0.15 }).observe(hero);
+  document.addEventListener('visibilitychange', wake);
+  new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['class'] });
+  setInterval(wake, 1500);                                                                          // cheap safety net: restarts after the loader or a view change
+  wake();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Santa's sleigh: three reindeer pull it diagonally across the hero now and then, leaving a trail of small lights. Drawn in code on its own canvas.
+const TAN = [186, 132, 88];
+function drawDeer(ctx, t, ph, lead) {
+  const sw = Math.sin(t + ph), sw2 = Math.sin(t + ph + Math.PI);
+  ctx.save(); ctx.rotate(Math.sin(t + ph + 1.2) * 0.05);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const leg = (hx, a, b, shade) => {                                              // two-part leg that swings and folds as it gallops
+    const kx = hx + a * 6, ky = 9 - Math.max(0, -a) * 3, fx = hx + a * 11 - 2, fy = 16 - Math.max(0, -a) * 7;
+    ctx.strokeStyle = mix(TAN, shade); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(hx, 3); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.strokeStyle = mix([70, 46, 34], 1); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(fx - 0.2, fy); ctx.lineTo(fx + 0.8, fy + 0.2); ctx.stroke();
+  };
+  leg(-9, sw2, 0, 0.55); leg(8, sw, 0, 0.55);                                      // far legs, a little darker
+  const g = ctx.createLinearGradient(0, -7, 0, 8); g.addColorStop(0, mix(TAN, 1.2)); g.addColorStop(1, mix(TAN, 0.62));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 14, 6.6, 0, 0, TAU); ctx.fill();                                // body
+  ctx.fillStyle = mix(IVORY, 0.92); ctx.beginPath(); ctx.ellipse(-14, -3, 2.6, 3.2, 0.5, 0, TAU); ctx.fill();            // tail
+  ctx.strokeStyle = mix(TAN, 1.05); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(9, -2); ctx.lineTo(15, -11); ctx.stroke();   // neck
+  ctx.fillStyle = mix(TAN, 1.1); ctx.beginPath(); ctx.ellipse(18, -13.5, 5.4, 3.1, 0.45, 0, TAU); ctx.fill();               // head
+  ctx.fillStyle = mix(IVORY, 0.9); ctx.beginPath(); ctx.ellipse(21.5, -12.2, 2.2, 1.7, 0.45, 0, TAU); ctx.fill();            // muzzle
+  ctx.fillStyle = '#1c1210'; ctx.beginPath(); ctx.arc(17.5, -14.6, 0.7, 0, TAU); ctx.fill();                                // eye
+  ctx.strokeStyle = mix([214, 176, 132], 1); ctx.lineWidth = 1.1;                                                           // antlers
+  for (const o of [0, 3]) {
+    ctx.beginPath(); ctx.moveTo(15 + o * 0.5, -16.5); ctx.quadraticCurveTo(12 + o, -22, 9 + o * 1.2, -28); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12.6 + o, -21.5); ctx.lineTo(16 + o, -25); ctx.moveTo(11 + o, -24.5); ctx.lineTo(7.5 + o, -25.5); ctx.stroke();
+  }
+  leg(-6, sw, 0, 0.95); leg(11, sw2, 0, 0.95);                                      // near legs
+  ctx.fillStyle = mix(RED, 1); ctx.fillRect(7.5, -5.6, 2.6, 11);                    // harness strap
+  if (lead) {                                                                        // the lead reindeer's red nose
+    ctx.globalCompositeOperation = 'lighter';
+    const n = ctx.createRadialGradient(23.5, -12, 0, 23.5, -12, 9); n.addColorStop(0, 'rgba(255,60,70,.9)'); n.addColorStop(1, 'rgba(255,40,60,0)');
+    ctx.fillStyle = n; ctx.beginPath(); ctx.arc(23.5, -12, 9, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#ff3b4a'; ctx.beginPath(); ctx.arc(23.5, -12, 1.8, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawSleigh(ctx) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // sack of gifts at the back
+  const sk = ctx.createRadialGradient(-20, -11, 1, -18, -7, 10); sk.addColorStop(0, mix(RED, 1.3)); sk.addColorStop(1, mix(DEEP, 0.9));
+  ctx.fillStyle = sk; ctx.beginPath(); ctx.ellipse(-17, -7, 8.5, 8, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = mix(GOLD, 1); ctx.fillRect(-20, -15.5, 6, 2.2);
+  for (const [x, y, c] of [[-22, -17, BLUE], [-15, -19.5, GREEN], [-18.5, -21, PINK]]) { ctx.fillStyle = mix(c, 1); ctx.fillRect(x - 2.4, y - 2.4, 4.8, 4.8); ctx.fillStyle = mix(GOLD, 1); ctx.fillRect(x - 0.4, y - 2.4, 0.8, 4.8); }
+  // runners and posts
+  ctx.strokeStyle = mix(GOLD, 1.1); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-24, 17); ctx.lineTo(24, 17); ctx.quadraticCurveTo(35, 17, 33, 6); ctx.stroke();
+  ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-10, 10); ctx.lineTo(-10, 17); ctx.moveTo(15, 10); ctx.lineTo(15, 17); ctx.stroke();
+  // body
+  const b = ctx.createLinearGradient(0, -6, 0, 11); b.addColorStop(0, mix(RED, 1.25)); b.addColorStop(1, mix(DEEP, 1));
+  ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(-24, -7); ctx.quadraticCurveTo(-25, 9, -15, 10.5); ctx.lineTo(21, 10.5); ctx.quadraticCurveTo(31, 9, 33, -3);
+  ctx.quadraticCurveTo(23, -1, 17, -6); ctx.lineTo(-6, -6); ctx.quadraticCurveTo(-14, -6, -24, -7); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = mix(GOLD, 1.05); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-24, -7); ctx.quadraticCurveTo(-14, -6, -6, -6); ctx.lineTo(17, -6); ctx.quadraticCurveTo(23, -1, 33, -3); ctx.stroke();
+  // Santa
+  ctx.fillStyle = mix(RED, 1.1); ctx.beginPath(); ctx.ellipse(-1, -10, 6.4, 6.6, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#f3d3b8'; ctx.beginPath(); ctx.arc(0, -19, 3.7, 0, TAU); ctx.fill();
+  ctx.fillStyle = mix(IVORY, 1.05); ctx.beginPath(); ctx.ellipse(1, -16.4, 3.4, 3.2, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = mix(RED, 1.15); ctx.beginPath(); ctx.moveTo(-4, -20.4); ctx.quadraticCurveTo(-1, -29, -9, -26); ctx.quadraticCurveTo(-6, -24.5, 4.4, -20.4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = mix(IVORY, 1.05); ctx.fillRect(-4.2, -21.6, 8.8, 2.1); ctx.beginPath(); ctx.arc(-8.6, -26, 1.9, 0, TAU); ctx.fill();
+  ctx.strokeStyle = mix(RED, 1.1); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(4, -11); ctx.lineTo(10, -6.5); ctx.stroke();       // arm holding the reins
+}
+
+export function initSleigh(hero) {
+  const root = document.documentElement;
+  const q = new URLSearchParams(location.search);
+  const cv = document.createElement('canvas');
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:3400;pointer-events:none';
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'), gifts = createXmas();
+  let W = 0, H = 0, inView = true, flying = false, dir = -1, wait = 0;               // dir flips each pass: left to right, then right to left
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); };
+  size(); addEventListener('resize', size);
+  const live = () => inView && !document.hidden && !root.classList.contains('is-work') && !root.classList.contains('is-case') && !root.classList.contains('is-loading') && !document.querySelector('.sr');
+  new IntersectionObserver((e) => { inView = e[0].isIntersecting; }, { threshold: 0.3 }).observe(hero);
+
+  function fly() {
+    flying = true; dir = -dir;
+    const sc = Math.max(0.66, Math.min(1.25, W / 900)), D = W < 700 ? 7600 : 9200;                 // slower and smaller on a phone's narrow screen
+    const x0 = dir > 0 ? -330 * sc : W + 330 * sc, x1 = dir > 0 ? W + 60 * sc : -60 * sc, y0 = H * (dir > 0 ? 0.7 : 0.6), y1 = H * (dir > 0 ? 0.14 : 0.12), sparks = [];
+    const t0 = performance.now(); let last = t0, emit = 0, nextDrop = 1400;
+    const pos = (u) => ({ x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u + Math.sin(u * Math.PI * 2) * H * 0.025 });
+    (function f(now) {
+      const dt = Math.min(48, now - last); last = now;
+      const u = (now - t0) / D;
+      ctx.clearRect(0, 0, W, H);
+      if (u >= 1 && !sparks.length && !gifts.count) { flying = false; wait = Math.max(0, 5000 - (now - (t0 + D))); return; }     // next pass 5 s after the sleigh leaves the screen
+      const uu = Math.min(1, u), a = pos(uu), b = pos(Math.min(1, uu + 0.01)), ang = Math.atan2(b.y - a.y, b.x - a.x), tilt = Math.atan2(b.y - a.y, Math.abs(b.x - a.x));
+      const fade = Math.min(1, uu / 0.08, (1 - uu) / 0.1) * (live() ? 1 : 0.0);
+      const gallop = now * 0.011;
+      if (u < 1) {
+        emit += dt; while (emit > 28) { emit -= 28; const back = -250 * sc;
+          sparks.push({ x: a.x + Math.cos(ang) * back + rnd(-6, 6) * sc, y: a.y + Math.sin(ang) * back + rnd(-6, 8) * sc, vx: rnd(-14, 6), vy: rnd(4, 26), age: 0, life: rnd(900, 1700), size: rnd(3, 6.5) * sc, col: pick(LIGHTS), tw: 1, ph: rnd(0, TAU) }); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.age += dt; const k = p.age / p.life;
+        if (k >= 1) { sparks.splice(i, 1); continue; }
+        p.x += p.vx * dt / 1000; p.y += p.vy * dt / 1000; p.tw = 0.5 + 0.5 * Math.sin(p.age * 0.025 + p.ph);
+        ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = Math.min(1, k * 8) * (1 - k) * (live() ? 1 : 0.4); drawSpark(ctx, p); ctx.restore();
+      }
+      if (u < 1 && fade > 0.5) {                                                                           // drop a present from the sack every second or so
+        nextDrop -= dt;
+        if (nextDrop <= 0) {
+          nextDrop = rnd(700, 1200);
+          const r = tilt * 0.8, lx = (-3 * 40 - 55) * sc, ly = 4 * sc, spd = ((x1 - x0) / D) * 1000;
+          gifts.dropGift(a.x + dir * (lx * Math.cos(r) - ly * Math.sin(r)), a.y + lx * Math.sin(r) + ly * Math.cos(r), spd * 0.45);
+        }
+      }
+      gifts.draw(ctx, dt, W, H, now);
+      if (u < 1 && fade > 0.01) {
+        ctx.save(); ctx.translate(a.x, a.y + Math.sin(now * 0.006) * 2.5 * sc); ctx.scale(dir, 1); ctx.rotate(tilt * 0.8); ctx.scale(sc, sc); ctx.globalAlpha = fade * 0.96;
+        const L = 40;
+        for (let i = 0; i < 3; i++) {                                                                        // reins first, then the animals
+          ctx.strokeStyle = 'rgba(246,196,80,.55)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-i * L - 14, -1); ctx.lineTo(-(i + 1) * L + 14, -1); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(246,196,80,.55)'; ctx.beginPath(); ctx.moveTo(-3 * L + 14, -1); ctx.lineTo(-3 * L - 8, -2); ctx.stroke();
+        for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(-i * L, i % 2 ? 1.5 : -1.5); drawDeer(ctx, gallop, i * 0.9, i === 0); ctx.restore(); }
+        ctx.save(); ctx.translate(-3 * L - 38, 0); ctx.rotate(Math.sin(now * 0.004) * 0.025); drawSleigh(ctx); ctx.restore();
+        ctx.restore();
+      }
+      requestAnimationFrame(f);
+    })(t0);
+  }
+  const first = q.get('sleigh') === 'now' ? 1200 : 7000;
+  wait = first;
+  setInterval(() => {                                                                                   // check once a second; fly when the hero is on screen
+    if (flying) return;
+    if (!live()) return;
+    wait -= 1000;
+    if (wait <= 0) fly();
+  }, 1000);
 }
