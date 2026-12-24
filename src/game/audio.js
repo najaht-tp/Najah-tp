@@ -1,7 +1,8 @@
-// Tiny synthesised sound effects (Web Audio, no files). Silent unless the page's sound switch is ON, or the player turns sound on in the game.
+// Tiny synthesised sound effects (Web Audio, no files). The game's sound is ALWAYS on when the game opens, whatever the home page's sound switch says
+// (the game is not part of the portfolio's projects); the player can still mute it with the game's own Sound button.
 export function createAudio() {
   let ctx = null, master = null;
-  let on = !!window.najahSound?.on;
+  let on = true;
   const ensure = () => {
     if (!on) return null;
     if (!ctx) {

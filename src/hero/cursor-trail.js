@@ -22,7 +22,8 @@ export function initCursorTrail() {
   const pts = [];
   const xmas = xmasOn() ? createXmas({ snowOnly: true }) : null;            // Christmas window: small gifts, baubles and lights shed from the cursor and fall away
   let px = 0, py = 0, fx = 0, fy = 0, have = false, active = false, lastMove = 0, raf = 0, lastT = 0, energy = 0;
-  const live = () => !root.classList.contains('is-work') && !root.classList.contains('is-case') && !root.classList.contains('is-loading') && !document.querySelector('.sr');
+  const menuBusy = () => !!document.querySelector('.nav__links.is-open, .nav__links.is-closing');   // the phone menu is morphing: leave the page's main thread to it
+  const live = () => !root.classList.contains('is-work') && !root.classList.contains('is-case') && !root.classList.contains('is-loading') && !document.querySelector('.sr') && !menuBusy();
   const bar = document.querySelector('header.nav, .nav');
   const inside = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   const inHero = (x, y) => inside(hero.getBoundingClientRect(), x, y) || (bar && inside(bar.getBoundingClientRect(), x, y));   // the hero and the top bar
@@ -39,6 +40,7 @@ export function initCursorTrail() {
   function frame(now) {
     raf = 0;
     const dt = Math.min(48, now - lastT); lastT = now;
+    if (menuBusy()) { pts.length = 0; active = false; }
     if (active && now - lastMove < 100) {
       const k = 1 - Math.pow(0.003, dt / 1000);           // the head chases the pointer with a little lag
       const ox = fx, oy = fy; fx += (px - fx) * k; fy += (py - fy) * k;

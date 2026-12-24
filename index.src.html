@@ -232,6 +232,9 @@ a { color: inherit; }
 .copy--left  { --d: 0;  left: calc(112 * var(--u)); }
 .copy--right { --d: 0; left: calc(1038 * var(--u)); width: calc(360 * var(--u)); }
 
+/* tap-away layer behind the phone menu (not on desktop) */
+.nav__scrim { display: none; }
+
 /* social icons inside the phone menu (hidden on desktop, where they sit in the hero) */
 .nav__social { display: none; }
 @media (max-width: 900px) {
@@ -1112,6 +1115,8 @@ html.is-case .nav__hello:active { transform: scale(.97); }
        mixing a CSS transition with a CSS animation made iPhone browsers jump the menu to a tiny size on close. */
     visibility: hidden; opacity: 0; pointer-events: none;
     transform-origin: calc(100% - 20px) calc(-1 * (var(--nav-h) / 2 + 6px));
+    will-change: transform, opacity;   /* its own layer from the start, so the first opening does not stall while the blur layer is built */
+    backface-visibility: hidden; contain: layout;
   }
   /* open: fully visible (the script plays the glass-swell on top of this). is-closing keeps it visible while it drains into the button. */
   .nav__links.is-open, .nav__links.is-closing { visibility: visible; opacity: 1; }
@@ -1119,9 +1124,14 @@ html.is-case .nav__hello:active { transform: scale(.97); }
   .nav__links::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     background: radial-gradient(130% 90% at 80% -12%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 55%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(255, 255, 255, .05); }
   /* the items come in softly, a beat behind the glass: fade up out of a blur */
-  .nav__links.is-open > * { animation: nav-item .4s cubic-bezier(.2, .8, .3, 1) both; }
-  .nav__links.is-open > :nth-child(1) { animation-delay: .06s; } .nav__links.is-open > :nth-child(2) { animation-delay: .09s; }
-  .nav__links.is-open > :nth-child(3) { animation-delay: .12s; } .nav__links.is-open > :nth-child(4) { animation-delay: .15s; }
+  .nav__links.is-open > * { animation: nav-item .4s cubic-bezier(.2, .8, .25, 1) both; }
+  .nav__links.is-open > :nth-child(1) { animation-delay: .13s; } .nav__links.is-open > :nth-child(2) { animation-delay: .165s; }
+  .nav__links.is-open > :nth-child(3) { animation-delay: .2s; } .nav__links.is-open > :nth-child(4) { animation-delay: .235s; }
+  .nav__links.is-closing > * { animation: nav-item-out .14s ease both; }
+  @keyframes nav-item-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(7px); } }
+  /* a layer under the menu that catches a tap anywhere else, so that tap closes the menu and does nothing else */
+  .nav__scrim { display: block; position: fixed; inset: 0; z-index: 15; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+  .nav__scrim.is-on { pointer-events: auto; }
   @keyframes nav-item { from { opacity: 0; filter: blur(7px); transform: translateY(-6px) scale(.96); } to { opacity: 1; filter: blur(0); transform: none; } }
   /* the hamburger gives a little squeeze as it hands over to the bubble */
   .nav__toggle[aria-expanded="true"] { animation: nav-squeeze .5s cubic-bezier(.3, 1.4, .5, 1); }
@@ -1270,7 +1280,7 @@ html.is-case .nav__hello:active { transform: scale(.97); }
   .cta.reveal { animation: fade .4s ease both; }
   .nav__links { transition: opacity .2s ease, visibility 0s linear .2s; }
   .nav__links.is-open, .nav__links.is-closing { transition: none; }
-  .nav__links.is-open > *, .nav__toggle[aria-expanded="true"] { animation: none; }
+  .nav__links.is-open > *, .nav__links.is-closing > *, .nav__toggle[aria-expanded="true"] { animation: none !important; }
   .nav__toggle span { transition: none; }
   .role__rot > span, .role__rot > span.is-on, .role__rot > span.is-off { transform: none; filter: none; transition: opacity .4s ease; }
   .reveal, .ninja__stage { animation: fade .4s ease both; transform: none; }
@@ -1327,6 +1337,7 @@ html.is-case .nav__hello:active { transform: scale(.97); }
     <a class="nav__home" id="nav-home" href="#top" aria-label="Home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a>
   </div>
   <a class="nav__hello" href="mailto:najahuiux@gmail.com?subject=Project%20Enquiry&amp;body=Hi%20Najah%2C%0A%0A" data-copy="najahuiux@gmail.com">Let’s connect <span aria-hidden="true">↗</span></a>
+  <div class="nav__scrim" id="nav-scrim" aria-hidden="true"></div>
   <nav class="nav__links" id="nav-menu" aria-label="Primary">
     <a class="nav__connect" href="mailto:najahuiux@gmail.com?subject=Project%20Enquiry&amp;body=Hi%20Najah%2C%0A%0A" data-copy="najahuiux@gmail.com">Let’s connect <span aria-hidden="true">↗</span></a>
     <a href="https://drive.google.com/file/d/1mPmMgkzAHUxqrZ2vVOh19uTK2qQLAPYp/view?usp=sharing" target="_blank" rel="noopener" data-cv>View CV <span aria-hidden="true">↗</span></a>
@@ -2709,40 +2720,62 @@ html.is-case .nav__hello:active { transform: scale(.97); }
 (() => {
   const btn = document.getElementById('nav-toggle'), menu = document.getElementById('nav-menu');
   if (!btn || !menu) return;
-  // The glass swell, played with the Web Animations API: each run starts from the menu's CURRENT look, so a tap in the middle of
-  // an opening (or closing) turns it round smoothly instead of jumping.
+  // The morph, played with the Web Animations API on the menu itself: the glass starts as a bubble the size of the button (right under it),
+  // stretches taller, grows into the menu while its rows sharpen out of a blur, and settles. Closing is the same thing backwards, ending
+  // back inside the button. Each run starts from the menu's CURRENT look, so a tap in the middle of an opening (or closing) turns it
+  // round smoothly instead of jumping.
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const look = () => { const c = getComputedStyle(menu); return { transform: c.transform === 'none' ? 'scale(1)' : c.transform, opacity: c.opacity, borderRadius: c.borderTopLeftRadius }; };
-  const OPEN = [
-    { opacity: 0, transform: 'scale(.3, .22)', borderRadius: '34px', easing: 'cubic-bezier(.16, .84, .3, 1)', offset: 0 },
-    { opacity: 1, transform: 'scale(.93, .88)', borderRadius: '26px', easing: 'cubic-bezier(.2, .7, .3, 1)', offset: .26 },
-    { transform: 'scale(1.035, 1.05)', easing: 'cubic-bezier(.4, 0, .3, 1)', offset: .52 },
-    { transform: 'scale(.992, .99)', easing: 'cubic-bezier(.4, 0, .3, 1)', offset: .76 },
-    { opacity: 1, transform: 'scale(1)', borderRadius: '22px', offset: 1 },
-  ];
-  let run = null;
-  const set = (open) => {
+  const scrim = document.getElementById('nav-scrim');
+  const SOFT = 'cubic-bezier(.22, .8, .2, 1)', SETTLE = 'cubic-bezier(.4, 0, .3, 1)';
+  let run = null, lastToggle = 0;
+  const look = () => { const c = getComputedStyle(menu); return { transform: c.transform === 'none' ? 'scale(1)' : c.transform, borderRadius: c.borderTopLeftRadius, opacity: c.opacity }; };
+  const geo = () => {                                      // where the button sits inside the menu's own box, and the scale that shrinks the menu to the button
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    const ox = btn.offsetLeft + btn.offsetWidth / 2 - menu.offsetLeft, oy = btn.offsetTop + btn.offsetHeight / 2 - menu.offsetTop, sx = btn.offsetWidth / w, sy = btn.offsetHeight / h;
+    // scaling about the button's centre leaves the shrunken box off to one side of it; this slides the box so it stays centred on the button
+    // at the smallest size and is exactly in place at full size
+    const tf = (kx, ky) => 'translate(' + ((kx - sx) / (1 - sx) - kx) * (w / 2 - ox) + 'px, ' + ((ky - sy) / (1 - sy) - ky) * (h / 2 - oy) + 'px) scale(' + kx + ', ' + ky + ')';
+    return { ox, oy, sx, sy, tf };
+  };
+  const set = (open, byKey) => {
     const was = btn.getAttribute('aria-expanded') === 'true';
     btn.setAttribute('aria-expanded', open);
     btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (reduce.matches) { menu.classList.toggle('is-open', open); return; }
-    const from = run ? look() : null;                     // where the menu is right now, if it is mid-animation
+    if (scrim) scrim.classList.toggle('is-on', open);
+    if (reduce.matches) {
+      menu.classList.toggle('is-open', open); menu.classList.remove('is-closing');
+      if (open && byKey) { const a = menu.querySelector('a'); if (a) a.focus({ preventScroll: true }); }
+      return;
+    }
+    const from = run ? look() : null;                      // where the menu is right now, if it is mid-animation
     if (run) { run.onfinish = null; run.cancel(); run = null; }
     if (open === was && !from) return;
+    const g = geo(); menu.style.transformOrigin = g.ox + 'px ' + g.oy + 'px';
+    const dot = g.tf(g.sx, g.sy);
+    // The whole morph is ONE continuous motion (sampled from a spring), not a chain of separate eased steps: chained ease-outs slow down at the end of
+    // every step and speed up again at the start of the next, which showed as a stop-and-go stutter between the bubble and the rectangle.
+    const N = 40, px = (p) => Math.min(1, Math.max(0, p));
+    const spring = (u) => { const z = 8, w = 7, e = Math.exp(-z * u); return 1 - e * (Math.cos(w * u) + (z / w) * Math.sin(w * u)); };   // settles with ~3% overshoot
+    const ease = (u) => (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+    const sample = (fx, fy, fr) => { const out = []; for (let n = 0; n <= N; n++) { const u = n / N, kx = g.sx + (1 - g.sx) * fx(u), ky = g.sy + (1 - g.sy) * fy(u), r = px(fr(u));
+      out.push({ transform: g.tf(kx, ky), borderRadius: 'calc(' + ((1 - r) * 50).toFixed(2) + '% + ' + (r * 22).toFixed(2) + 'px)', offset: u }); } return out; };
     if (open) {
       menu.classList.remove('is-closing'); menu.classList.add('is-open');
-      const k = OPEN.map((f) => ({ ...f })); if (from) { k[0] = { ...k[0], transform: from.transform, opacity: from.opacity, borderRadius: from.borderRadius }; }
-      run = menu.animate(k, { duration: from ? 420 : 500, easing: 'linear' });
+      const k = from ? [{ transform: from.transform, borderRadius: from.borderRadius, offset: 0 }, { transform: 'scale(1)', borderRadius: '22px', offset: 1 }]
+        : sample((u) => spring(px((u - .05) / .95)), (u) => spring(px(u * 1.1)), (u) => spring(px(u * 1.1)));    // the height leads, so it reads as a pill first
+      const mine = run = menu.animate(k, { duration: from ? 360 : 560, easing: from ? SOFT : 'linear' });
+      mine.onfinish = () => { if (run === mine) run = null; };
+      if (byKey) { const a = menu.querySelector('a'); if (a) a.focus({ preventScroll: true }); }
     } else {
       menu.classList.remove('is-open'); menu.classList.add('is-closing');
-      const start = from || { transform: 'scale(1)', opacity: '1', borderRadius: '22px' };
-      run = menu.animate([start, { transform: 'scale(.14, .1)', opacity: 0, borderRadius: '36px', offset: 1 }], { duration: 400, easing: 'cubic-bezier(.5, 0, .7, .5)' });
-      const mine = run; mine.onfinish = () => { if (run === mine) { run = null; menu.classList.remove('is-closing'); } };
+      const k = from ? [{ transform: from.transform, borderRadius: from.borderRadius, opacity: 1, offset: 0 }, { transform: dot, borderRadius: '50%', opacity: 1, offset: .92 }, { transform: dot, borderRadius: '50%', opacity: 0, offset: 1 }]
+        : sample((u) => 1 - ease(px(u * 1.12)), (u) => 1 - ease(px((u - .1) / .9)), (u) => 1 - ease(px(u * 1.1))).map((f) => ({ ...f, opacity: 1, offset: f.offset * .92 })).concat([{ transform: dot, borderRadius: '50%', opacity: 0, offset: 1 }]);
+      const mine = run = menu.animate(k, { duration: 440, easing: from ? SOFT : 'linear' });
+      mine.onfinish = () => { if (run === mine) { run = null; menu.classList.remove('is-closing'); } };
     }
-    if (run && open) { const mine = run; mine.onfinish = () => { if (run === mine) run = null; }; }
   };
-  let lastToggle = 0;
-  btn.addEventListener('click', (e) => { const now = performance.now(); if (now - lastToggle < 400) { e.preventDefault(); return; } lastToggle = now; set(btn.getAttribute('aria-expanded') !== 'true'); });
+  btn.addEventListener('click', (e) => { const now = performance.now(); if (now - lastToggle < 400) { e.preventDefault(); return; } lastToggle = now; set(btn.getAttribute('aria-expanded') !== 'true', e.detail === 0); });
+  if (scrim) scrim.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); set(false); });
   // the glass behind the bar appears only once the page has scrolled
   const bar = document.querySelector('.nav'); let tick = 0;
   const story = document.getElementById('leadership');
@@ -2756,7 +2789,6 @@ html.is-case .nav__hello:active { transform: scale(.97); }
   addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(upd); }, { passive: true }); upd();
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); } });
-  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.nav')) set(false); });
   matchMedia('(min-width: 901px)').addEventListener('change', (m) => { if (m.matches) set(false); });
 })();
 </script>
@@ -2783,7 +2815,9 @@ window.najahSound = window.najahSound || { on: false };   // shared by the whoos
     }
     if (ctx.state === 'suspended') ctx.resume();
   };
-  ['pointerdown', 'mousedown', 'click', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, unlock, { passive: true }));
+  // The audio engine is built only when sound is switched on (the switch's click calls S.ready below). Building it on the very first tap
+  // of any kind stalled that tap by a few hundred milliseconds, which made the phone menu open with a visible hitch.
+  ['pointerdown', 'mousedown', 'click', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, () => { if (S.on) unlock(); }, { passive: true }));
   // called from the toggle button's click: make sure the audio engine is running before the first sound
   S.getCtx = () => ctx;
   S.ready = async () => { unlock(); if (ctx && ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} } return !!ctx && ctx.state === 'running'; };

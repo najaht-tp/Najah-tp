@@ -24,7 +24,7 @@ export function startGame({ onClose, navigate }) {
   const ui = createUI({
     soundOn: audio.on, touch,
     onPlay: () => play(), onExit: () => close(), onPause: () => pause(), onResume: () => resume(),
-    onRestart: () => restart(), onSound: (on) => audio.set(on),
+    onRestart: () => restart(), onSound: (on) => audio.set(on),   // the game's own Sound button mutes or restores the game's effects only
     onView: (action) => close().then(() => navigate(action)),
     onJump: () => input.jump(), onAttack: () => input.attack(),
   });
