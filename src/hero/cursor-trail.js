@@ -1,14 +1,14 @@
 // A red comet behind the mouse over the hero and the top bar: a glowing dot at the pointer with a smooth, tapering tail that curves with the hand and fades to nothing.
 // The head chases the pointer with a little lag, so the tail bends naturally; the tail is drawn as one smooth curve whose width and strength run down to zero,
 // so it never ends in a hard cut. Mouse / trackpad only; off for touch and reduced motion; completely idle when the pointer rests.
-import { xmasOn, createXmas, initXmasFall, initSleigh } from './xmas.js';
+import { xmasOn, createXmas, initSleigh } from './xmas.js';
 
 export function initCursorTrail() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const hero = document.getElementById('hero'), root = document.documentElement;
   if (!hero) return;
   if (xmasOn()) initSleigh(hero);                                                      // Santa's sleigh crosses the hero now and then, on every device
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) { if (xmasOn()) initXmasFall(hero); return; }   // phones and tablets: Christmas pieces drift down instead
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // phones and tablets: no cursor effect (the sleigh above still crosses)
   const cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:3500;pointer-events:none';

@@ -278,37 +278,6 @@ export function createXmas() {
   };
 }
 
-// Touch / no-cursor devices (phones, tablets): the same pieces drift down from the top of the hero, slowly and sparsely, instead of following a pointer.
-export function initXmasFall(hero) {
-  const root = document.documentElement;
-  const cv = document.createElement('canvas');
-  cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:3500;pointer-events:none';
-  document.body.appendChild(cv);
-  const ctx = cv.getContext('2d'), x = createXmas();
-  let W = 0, H = 0, raf = 0, last = 0, inView = true;
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); };
-  size(); addEventListener('resize', size);
-  const live = () => inView && !document.hidden && !root.classList.contains('is-work') && !root.classList.contains('is-case') && !root.classList.contains('is-loading') && !document.querySelector('.sr');
-  const maxLive = () => (W >= 700 ? 14 : 9);
-  function frame(now) {
-    raf = 0;
-    const dt = Math.min(48, now - last); last = now;
-    const on = live();
-    x.fadeAll += ((on ? 1 : 0) - x.fadeAll) * Math.min(1, dt / (on ? 600 : 220));              // leaving the hero fades the pieces out instead of cutting them
-    if (on) x.ambient(W, now, maxLive());
-    ctx.clearRect(0, 0, W, H);
-    x.draw(ctx, dt, W, H, now);
-    if (x.count || on) raf = requestAnimationFrame(frame);
-  }
-  const wake = () => { if (!raf && live()) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-  new IntersectionObserver((e) => { inView = e[0].isIntersecting; wake(); }, { threshold: 0.15 }).observe(hero);
-  document.addEventListener('visibilitychange', wake);
-  new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['class'] });
-  setInterval(wake, 1500);                                                                          // cheap safety net: restarts after the loader or a view change
-  wake();
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Santa's sleigh: three reindeer pull it diagonally across the hero now and then, leaving a trail of small lights. Drawn in code on its own canvas.
 const TAN = [186, 132, 88];
