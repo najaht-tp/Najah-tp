@@ -438,6 +438,27 @@ html.is-case .nav__home {
 html.is-case .nav__home:active { transform: scale(.94); }
 .nav__home svg { display: block; }
 @media (hover: hover) and (pointer: fine) { html.is-case .nav__home:hover { background: rgba(214, 214, 214, .16); border-color: rgba(214, 214, 214, .4); color: #fff; } }
+/* Back to top: one round arrow button, bottom right. Shown inside a project once the reader has scrolled down, and on the work page once the story section is reached. */
+.totop {
+  position: fixed; z-index: 60; right: max(18px, calc(env(safe-area-inset-right, 0px) + 16px)); bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; cursor: pointer; color: #e6e6e6;
+  background: rgba(20, 26, 36, .62); border: 1px solid rgba(214, 214, 214, .22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .38);
+  opacity: 0; visibility: hidden; transform: translate3d(0, 12px, 0) scale(.92); pointer-events: none;
+  transition: opacity .3s var(--ease-out), transform .45s var(--ease-apple), visibility 0s linear .45s, background-color .2s ease, border-color .2s ease, color .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.totop.is-on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+.totop svg { display: block; transition: transform .3s var(--ease-out); }
+.totop:active { transform: scale(.94); transition-duration: .12s; }
+.totop:focus-visible { outline: 2px solid #ff6e87; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .totop:hover { background: var(--red); border-color: var(--red); color: #fff; }
+  .totop:hover svg { transform: translateY(-2px); }
+}
+@media (max-width: 600px) { .totop { width: 46px; height: 46px; } }
+@media (prefers-reduced-motion: reduce) { .totop, .totop svg { transition: opacity .2s linear, visibility 0s; transform: none; } }
 html.is-work .nav { position: sticky; top: 0; z-index: 20; background: var(--bg); transition: background-color .35s var(--ease-out); }
 /* The bar keeps its plain look through all the projects (and inside a case study). It turns into frosted "liquid" glass only once
    the story section after the last project has reached it (.is-glass, set by the script below the top bar's). */
@@ -2049,7 +2070,7 @@ html.is-case .nav__hello:active { transform: scale(.97); }
       </form>
       <a class="lock__request" href="mailto:najahuiux@gmail.com?subject=Access%20request%3A%20Sony%20LIV&amp;body=Hi%20Najah%2C%0A%0ACould%20I%20have%20access%20to%20the%20Sony%20LIV%20case%20study%3F%0A%0A">Request access <span aria-hidden="true">↗</span></a>
     </div>
-    <script type="application/json" data-lock-payload data-src="locked/sony-live.35d5dab784.json"></script>
+    <script type="application/json" data-lock-payload data-src="locked/sony-live.518daea189.json"></script>
   </article>
   <article class="case__in" id="case-generic">
     <header>
@@ -2076,6 +2097,7 @@ html.is-case .nav__hello:active { transform: scale(.97); }
   </article>
   </section>
 </main>
+<button class="totop" type="button" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 
 <script>
 (() => {
@@ -3052,6 +3074,31 @@ window.najahSound = window.najahSound || { on: false };   // shared by the whoos
   if (!window.IntersectionObserver) { items.forEach((el) => el.classList.add('in')); return; }
   const io = new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   items.forEach((el) => io.observe(el));
+})();
+</script>
+<script>
+/* Back to top: the round arrow button appears inside a project after about a screen of scrolling, and on the work page once the story section is reached */
+(() => {
+  const btn = document.querySelector('.totop'), root = document.documentElement;
+  if (!btn) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = scrollY || 0;
+    const on = root.classList.contains('is-case') ? y > innerHeight * 0.9
+      : root.classList.contains('is-work') ? !!document.querySelector('.nav.is-glass')
+      : false;
+    btn.classList.toggle('is-on', on);
+    btn.tabIndex = on ? 0 : -1;
+  };
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  new MutationObserver(queue).observe(root, { attributes: true, attributeFilter: ['class'] });
+  const nav = document.querySelector('.nav'); if (nav) new MutationObserver(queue).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  btn.addEventListener('click', () => { scrollTo({ top: 0, left: 0, behavior: still.matches ? 'auto' : 'smooth' }); btn.blur(); });
+  update();
 })();
 </script>
 </body>
