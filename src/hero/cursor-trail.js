@@ -1,14 +1,12 @@
 // A red comet behind the mouse over the hero and the top bar: a glowing dot at the pointer with a smooth, tapering tail that curves with the hand and fades to nothing.
 // The head chases the pointer with a little lag, so the tail bends naturally; the tail is drawn as one smooth curve whose width and strength run down to zero,
 // so it never ends in a hard cut. Mouse / trackpad only; off for touch and reduced motion; completely idle when the pointer rests.
-import { xmasOn, createXmas, initSleigh } from './xmas.js';
 
 export function initCursorTrail() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const hero = document.getElementById('hero'), root = document.documentElement;
   if (!hero) return;
-  if (xmasOn()) initSleigh(hero);                                                      // Santa's sleigh crosses the hero now and then, on every device
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // phones and tablets: no cursor effect (the sleigh above still crosses)
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // phones and tablets: no cursor effect
   const cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:3500;pointer-events:none';
@@ -20,7 +18,6 @@ export function initCursorTrail() {
 
   const LIFE = 620, MAXPTS = 60;                          // ms a point of the tail lives
   const pts = [];
-  const xmas = xmasOn() ? createXmas({ snowOnly: true }) : null;            // Christmas window: small gifts, baubles and lights shed from the cursor and fall away
   let px = 0, py = 0, fx = 0, fy = 0, have = false, active = false, lastMove = 0, raf = 0, lastT = 0, energy = 0;
   const menuBusy = () => !!document.querySelector('.nav__links.is-open, .nav__links.is-closing');   // the phone menu is morphing: leave the page's main thread to it
   const live = () => !root.classList.contains('is-work') && !root.classList.contains('is-case') && !root.classList.contains('is-loading') && !document.querySelector('.sr') && !menuBusy();
@@ -46,7 +43,6 @@ export function initCursorTrail() {
       const ox = fx, oy = fy; fx += (px - fx) * k; fy += (py - fy) * k;
       const sp = Math.hypot(fx - ox, fy - oy) / Math.max(1, dt);                  // px per ms
       energy += (Math.min(1, sp / 0.7) - energy) * Math.min(1, dt / 110);          // the tail's strength follows how briskly the hand moves
-      if (xmas) xmas.feed(Math.hypot(fx - ox, fy - oy), fx, fy, (fx - ox) / dt * 1000, (fy - oy) / dt * 1000, now);
       pts.push({ x: fx, y: fy, t: now }); if (pts.length > MAXPTS) pts.shift();
     } else energy += (0 - energy) * Math.min(1, dt / 200);
     while (pts.length && now - pts[0].t > LIFE) pts.shift();
@@ -76,8 +72,7 @@ export function initCursorTrail() {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, 6.283); ctx.fill();
       ctx.fillStyle = `rgba(255,150,155,${(0.95 * energy).toFixed(3)})`; ctx.beginPath(); ctx.arc(h.x, h.y, 1.9, 0, 6.283); ctx.fill();
     }
-    if (xmas) xmas.draw(ctx, dt, W, H, now);
-    if (pts.length || active || (xmas && xmas.count)) raf = requestAnimationFrame(frame);
+    if (pts.length || active) raf = requestAnimationFrame(frame);
     else ctx.clearRect(0, 0, W, H);
   }
 }
